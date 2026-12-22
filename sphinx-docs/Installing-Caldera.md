@@ -69,7 +69,7 @@ python3 server.py --build
 
 The `--build` argument is only required on the first boot of the Caldera server, or when latest changes are pulled.
 
-Once started, log in to http://localhost:8888 with the `red` using the password found in the `conf/local.yml` file (this file will be generated on server start).
+Once started, log in to http://localhost:8888 with the `red` using the password shown on screen at the first server start.
 
 To learn how to use Caldera, navigate to the Training plugin and complete the capture-the-flag style course.
 
