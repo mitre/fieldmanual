@@ -39,6 +39,7 @@ For information about Caldera plugins, visit `Plugin Library <Plugin-library.htm
    Getting-started.md
    Learning-the-terminology.md
    Basic-Usage.md
+   Adversary-Profile-Steps.md
    Server-Configuration.md
    Plugin-library.md
    Parsers.md

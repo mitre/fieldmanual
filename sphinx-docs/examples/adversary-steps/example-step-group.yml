@@ -1,0 +1,56 @@
+# Needs a Caldera server and web interface that support adversary steps with their own values.
+# An older server refuses this file; the Import of an older web interface saves it damaged.
+# See "Adversary Profile Steps" in the documentation.
+id: example-step-group
+name: Example - find documents with one step
+description: >-
+  Creates a staging folder, looks for PDF, Word and Excel files with one step that
+  uses the Find files ability three times, then copies what it found to the staging folder.
+objective: 495a9828-cab1-44dd-a0ca-66e58177d8cc
+tags:
+  - example
+atomic_ordering:
+  - 6469befa-748a-4b9c-a96d-f191fde47d89  # Create local staging directory
+  - ability_id: 90c2efaa-8205-480d-8bb6-61d90dbaf81b  # Find files, use 1: PDF
+    metadata:
+      step_id: find-pdf
+      group: find-documents
+      executor_facts:
+        darwin:
+          - trait: file.sensitive.extension
+            value: pdf
+        linux:
+          - trait: file.sensitive.extension
+            value: pdf
+        windows:
+          - trait: file.sensitive.extension
+            value: pdf
+  - ability_id: 90c2efaa-8205-480d-8bb6-61d90dbaf81b  # Find files, use 2: Word
+    metadata:
+      step_id: find-docx
+      group: find-documents
+      executor_facts:
+        darwin:
+          - trait: file.sensitive.extension
+            value: docx
+        linux:
+          - trait: file.sensitive.extension
+            value: docx
+        windows:
+          - trait: file.sensitive.extension
+            value: docx
+  - ability_id: 90c2efaa-8205-480d-8bb6-61d90dbaf81b  # Find files, use 3: Excel
+    metadata:
+      step_id: find-xlsx
+      group: find-documents
+      executor_facts:
+        darwin:
+          - trait: file.sensitive.extension
+            value: xlsx
+        linux:
+          - trait: file.sensitive.extension
+            value: xlsx
+        windows:
+          - trait: file.sensitive.extension
+            value: xlsx
+  - 4e97e699-93d7-4040-b5a3-2e906a58199e  # Stage sensitive files

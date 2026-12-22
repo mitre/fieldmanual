@@ -28,6 +28,7 @@ The operation report JSON consists of a single dictionary with the following key
         - `tactic`: ATT&CK tactic for the command ability.
         - `technique_name`: Full ATT&CK technique name for the command.
         - `technique_id`: ATT&CK technique ID for the command (e.g. `T1005`)
+    - `step_id`: optional field. The adversary profile step that the command belongs to: its `step_id`, or its position (e.g. `#2`) for a step object without one. Not present for commands of plain ability IDs.
     - `output`: optional field. JSON dict containing the output generated when running the command. Only appears if the user selected the `include agent output` option when downloading the report.
         - `stdout`: Standard output from the command that was run.
         - `stderr`: Standard error from the command that was run.
@@ -35,7 +36,7 @@ The operation report JSON consists of a single dictionary with the following key
 - `finish`: Timestamp string in YYYY-MM-DD HH:MM:SS format that indicates when the operation finished.
 - `planner`: Name of the planner used for the operation.
 - `adversary`: JSON dict containing information about the adversary used in the operation
-    - `atomic_ordering`: List of strings that contain the ability IDs for the adversary.
+    - `atomic_ordering`: List of the adversary's steps. Each step is an ability ID (a string) or a step object with `ability_id` and `metadata` (see [Adversary Profile Steps](Adversary-Profile-Steps.md)). A report reader should accept both.
     - `objective`: objective UUID string for the adversary.
     - `tags`: List of adversary tags
     - `has_repeatable_abilities`: A boolean flag indicating if any ability in the adversary is repeatable.
@@ -64,6 +65,8 @@ The operation report JSON consists of a single dictionary with the following key
     - `reason_id`: ID number for the reason why the ability was skipped.
     - `ability_id`: UUID string for the skipped ability
     - `ability_name`: Name of the skipped ability.
+- `skipped_steps`: list of JSON dicts that map an agent paw to a list of inner dicts, each representing a step of the adversary profile that did not run on that agent. It has the same fields as `skipped_abilities`, plus:
+    - `step_id`: The step's `step_id`, its position (e.g. `#2`) for a step object without one, or `null` for a plain ability ID.
 
 To download an operation report manually, users can click the "Download Report" button under the operation drop-down list in the operation modal. To include the command output, select the `include agent output` checkbox.
 

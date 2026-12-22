@@ -145,6 +145,8 @@ This will create a planner in Caldera which will call the module we've created a
 
 *NOTE: For planners intended to be used with profiles containing repeatable abilities, `allow_repeatable_abilities: True` must be added to the planner YAML file. Otherwise, Caldera will default the value to `False` and assume the planner does not support repeatable abilities.* 
 
+*NOTE: For planners intended to be used with profiles containing step objects, `supports_steps: True` must be added to the planner YAML file (see [Profiles with Step Values](#profiles-with-step-values)).*
+
 ### Using the Planner
 
 To use the planner, create an Operation and select the "Use privileged_persistence planner" option in the planner dropdown (under Autonomous). Any selected planner will use the abilities in the selected adversary profile during the operation. Since abilities are automatically added to buckets which correlate to MITRE ATT&CK tactics, any abilities with the following tactics will be executed by the privileged_persistence planner: _privilege_escalation_, _persistence_, _collection_, _discovery_, and _lateral_movement_.
@@ -169,6 +171,15 @@ class LogicalPlanner:
         #
         return
 ```
+
+## Profiles with Step Values
+
+An adversary profile can hold step objects: an ability with its own values, and the same ability more than once (see [Adversary Profile Steps](Adversary-Profile-Steps.md)). A planner that can run such profiles says so with `supports_steps: True` in its YAML file. Without it, Caldera refuses to start a profile with step objects with that planner and says why. To support steps:
+
+* Take links from `get_links()` or the other planning service utilities. Their commands already hold the values of their step. For a profile with step objects, `get_links()` returns them in profile order.
+* Tell links apart by `link.step_id`, not by `link.ability.ability_id`: two steps can use the same ability. `step_id` is `None` for a plain ability ID.
+* Read the ability IDs of a profile from `operation.adversary.ability_ids`, because `operation.adversary.atomic_ordering` can hold objects. `operation.adversary.steps` lists each step as `(step_id, ability_id, values)` in profile order.
+* Never stop halfway or skip a step without a word. If the planner cannot run a step, it should not be marked with `supports_steps`.
 
 ## Advanced Fact Usage
 
