@@ -85,8 +85,6 @@ A value fills in a variable of the ability's command, such as `#{file.sensitive.
   **skipped** on that agent, and the operation report says why. It does not take the value from the operation's facts
   instead, because that could run the step against a different target than the one written. A variable that the step
   sets for no system comes from the operation's facts, as before.
-- **Values are not secret.** Everyone who can see the profile can read them, and they appear in the commands and in the
-  operation report. Do not enter passwords or keys.
 
 ## Step groups: one step, several uses
 
