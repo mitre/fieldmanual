@@ -12,7 +12,7 @@ This page explains:
 - [which planners can run such profiles](#running-a-profile-that-has-step-values);
 - [what happens to older profiles and on older servers](#older-profiles-and-older-servers), and
   [what the API and the operation report show](#api-and-operation-report);
-- [how to read the results of an operation as a ladder](#reading-the-results-ladder).
+- [how to read the results of an operation](#reading-the-results-of-an-operation).
 
 ```{warning}
 Profiles with step values need a Caldera server and web interface that support them. An older server (5.3.0 and
@@ -207,55 +207,46 @@ a message that names `atomic_ordering`; nothing is stored. The older `/api/rest`
 **Operation report:** each command of the report has a `step_id` when it belongs to a step object, and the report has
 a list `skipped_steps` next to `skipped_abilities` (see [Operation Results](Operation-Results.md#operation-report)).
 
-## Reading the results ladder
+## Reading the results of an operation
 
-The Operations page has two buttons above the table of an operation: **Commands**, the table of commands as before, and
-**Results**, which shows the operation step by step, as a ladder.
+Above the table of an operation on the Operations page are two buttons: **Commands**, the table of commands as before,
+and **Results**, the operation step by step.
 
-**Waiting for you.** While the operation runs in manual mode, each command that waits for approval is listed with its
-text and two buttons, **Approve** and **Skip**.
+The first line counts the steps and the results, and what you have marked, for example
+"5 of 6 Steps Started: 9 Worked, 1 Failed" and "2 Detected, 1 Not Detected".
 
-**Counts.** At the top, three lines count the steps and the commands, for example:
-
-```
-2 of 3 steps started, 1 did not
-3 commands: 2 worked, 1 timed out
-Of the 3 commands that started: 1 detected, 1 not detected, 1 unknown
-```
-
-There is no score and no percentage. **Unknown** means that nobody has marked the command yet, or that the person who
-checked could not tell. It never counts as not detected.
-
-**The ladder.** Each rung is one step of the profile, numbered in profile order, with the ability's name and its
-ATT&CK technique. The uses of a step group are listed under one rung as 2a, 2b, 2c. Under each step, one entry for each
-command: its result and the computer it ran on. A step can have several commands on one computer, for example one for
-each value of a fact:
+**Each step** has its number in the profile, its name, its ATT&CK technique and the command as it ran, with its values.
+Beside or below it stands the result on each computer:
 
 | Shown | Meaning |
 |---|---|
-| ✓ Worked, ✗ Failed, ✗ Timed out, ? No answer | the result of the command, and the computer it ran on |
-| ▶ Running, … Not yet taken by the agent, … Waiting for approval | the command has not finished |
-| ⊘ Skipped | somebody decided not to run it, or it was more visible than the operation allows |
-| ? Not known | the server reported a state that this page does not know; the state is shown as given |
-| Taken by the agent, finished | the times of the command |
-| `name = value` (where it came from) | the values the command used and where each came from: set in this step, found by another step (for example "found by step 1"), known at the start, imported, typed in by a person, or the default of the ability |
-| Found | what the command found, at most ten values |
-| Clean-up | not needed, not tried, not done yet, "done, not checked", confirmed, or failed |
-| Seen by defenders? | the detection mark: Detected, Not detected or Unknown, with a note. **Save** stores it; earlier marks are kept and can be opened. A server that does not record marks shows "not recorded" |
+| ✓ Worked, ✗ Failed, ✗ Timed Out, ? No Answer | the command ended this way; an exit code or another reason follows if it is known |
+| ▶ Running, … Queued, … Waiting for Approval | the command has not finished |
+| … Not Started Yet | no command yet; if the step waits for a value, the line says which one |
+| ⊘ Skipped | somebody decided not to run the command, or something held it back; the reason follows |
+| ⊘ Not Run | the step got no command; the reason follows |
+| ? Not Known | the server sent no result that this page knows, or the commands stand under "Other Commands" |
 
-A step that has no command stays on the ladder, with the reason for each computer, for example "No value for
-host.file.path". Commands that belong to no step of the profile, such as commands added by hand, are listed below the
-ladder under "Commands without a known step".
+**A step with several uses** stands there once, with a short sum such as "2 Worked, 1 Failed". Its uses follow below as
+a, b, c, each with its own command and results. Click the name to fold them up, and again to see them. A use that has
+no command shows the values that the profile sets in it.
 
-**Objective.** On the side: the purpose of the objective, each goal with whether it is reached and how much was found
-(for example "1 of 2 found"), and the limits used. The default objective shows that there are no goals.
+**Detected and Not Detected.** Tick one of the two boxes to record whether your defenses saw the command. The tick is
+saved at once. Take it away if you do not know: no tick never counts as not detected. If a save takes longer, the row
+says "Saving"; if the server refuses it, the page says why.
 
-**Not recorded by this server.** A server that does not record some of this information (for example which step a
-command came from, who approved or skipped a command, or whether defenders detected it) says so in a box on the side,
-instead of guessing. If a profile lists the same ability twice and the server did not record which step a command came
-from, its commands are listed below the steps, and none is assigned to a step. "Not recorded by this server" is about
-what the server keeps; Unknown is a detection mark. Neither means that defenders missed a command.
+**Details** opens the rest: the time, the values that the command used and where each came from, what it found, its
+clean-up, who approved it, your note, and earlier marks. A note has its own **Save** button.
 
-**Export CSV** writes one line for each command and one for each step without a command: the step, the ability, the
-values, the computer, the result, the reason, the times, everything that was found, the clean-up and the detection
-mark.
+**Waiting for You.** In manual mode, each command that waits for approval is listed at the top, with **Approve** and
+**Skip**.
+
+**Other Commands** below the steps belong to no step of the profile, for example a command that somebody added by hand.
+If a profile lists an ability twice and an older server did not record which step a command came from, it stands there
+too.
+
+**Objective.** The box at the top of the page shows each goal, how far it is, and the limits used.
+
+**Not Recorded** at the end names what this server does not keep, for example who approved a command.
+
+**Export CSV** writes one line for each command and one for each step without a command.
