@@ -1,8 +1,9 @@
 import asyncio
 import logging
+import os
 import pathlib
+import sys
 
-import concurrent.futures
 from aiohttp import web
 
 from app.utility.base_world import BaseWorld
@@ -26,40 +27,30 @@ async def landing(_):
     return web.FileResponse(plugin_root / 'static' / 'opener.html')
 
 
-def _run_sphinx_build():
-    import sys
-    import io
-
-    import sphinx.cmd.build
-
-    out = io.StringIO()
-    err = io.StringIO()
-    sys.stdout = out
-    sys.stderr = err
-
-    argv = ['-M', 'html', str(sphinx_docs_root), str(sphinx_build_dir)]
-
-    sphinx.cmd.build.main(argv)
-
-    out.seek(0)
-    err.seek(0)
-    return out.read(), err.read()
-
-
 async def build_docs(loop=None):
-    loop = loop or asyncio.get_event_loop()
-    with concurrent.futures.ProcessPoolExecutor() as pool:
-        try:
-            out, err = await loop.run_in_executor(pool, _run_sphinx_build)
-        except Exception:
-            logger.warning('Encountered problem while building documentation.', exc_info=True)
+    """Build the documentation in a new process. It is a program of its own, not a copy of the server: a copy also holds the
+    ports of the server, and goes on holding them when the server is killed. When the server stops, the build ends too."""
+    process = None
+    try:
+        process = await asyncio.create_subprocess_exec(
+            sys.executable, '-m', 'sphinx', '-M', 'html', str(sphinx_docs_root), str(sphinx_build_dir),
+            stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
+            env=dict(os.environ, PYTHONIOENCODING='utf-8'))
+        out, err = (text.decode('utf-8', errors='replace') for text in await process.communicate())
+    except Exception:
+        logger.warning('Encountered problem while building documentation.', exc_info=True)
+        return
+    finally:
+        if process and process.returncode is None:
+            process.kill()
+            await process.wait()
 
-        if 'build succeeded' in out and err:
-            logger.info(f'Docs built successfully with the following warnings\n{err}')
-        elif 'build succeeded' in out:
-            logger.info('Docs built successfully.')
-        else:
-            logger.warning(f'Unable to build docs:\n{err}')
+    if 'build succeeded' in out and err:
+        logger.info(f'Docs built successfully with the following warnings\n{err}')
+    elif 'build succeeded' in out:
+        logger.info('Docs built successfully.')
+    else:
+        logger.warning(f'Unable to build docs:\n{err}')
 
 
 async def enable(services, loop=None):
