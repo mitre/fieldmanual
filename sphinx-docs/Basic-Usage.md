@@ -194,7 +194,7 @@ deployments:
 
 The majority of adversary profiles are stored inside the Stockpile plugin (`plugins/stockpile/data/adversaries`). Adversary profiles created through the UI will be placed in `data/adversaries`.
 
-Adversaries consist of an objective (optional) and a list of steps under atomic_ordering. This ordering determines the order in which abilities will be run. A step is an ability ID, or an ability with its own values; see [Adversary Profile Steps](Adversary-Profile-Steps.md) for steps with values, step groups, and the results ladder.
+Adversaries consist of an objective (optional) and a list of steps under atomic_ordering. This ordering determines the order in which abilities will be run. A step is an ability ID, or an ability with its own values; see [Adversary Profile Steps](Adversary-Profile-Steps.md) for steps with values, step groups, and the results of an operation.
 
 An example adversary is below:
 
