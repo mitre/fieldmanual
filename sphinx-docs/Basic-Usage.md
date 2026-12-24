@@ -310,7 +310,7 @@ When the match is an IPv4 address or subnet and the fact's value is an IPv4 addr
     match: 10.245.112.10
 ```
 
-In this example, Caldera may use 10.245.112.10, but not 10.245.112.100 or 10.245.112.101. Earlier versions also applied an address match as a regex, so `10.245.112.10` also matched longer addresses that start with it, and a DENY for 127.0.0.1 also denied 127.0.0.10. A DENY for one address therefore denies fewer facts than before. To match addresses by prefix, write an explicit regex, for example `10\.245\.112\.10\d*`.
+In this example, Caldera may use 10.245.112.10, but not 10.245.112.100 or 10.245.112.101. Earlier versions also applied an address match as a regex, so `10.245.112.10` also matched longer addresses that start with it, and a DENY for 127.0.0.1 also denied 127.0.0.10. A DENY for one address therefore denies fewer facts than before. To match addresses by prefix, write an explicit regex, for example `127\.0\.0\.1\d*`.
 
 Facts whose value is a subnet are still matched against address and subnet rules as a regex, from the start of the value. This applies to both actions: a DENY for 127.0.0.1 also denies 127.0.0.1/32, and the example above also allows 10.245.112.10/32 and 10.245.112.100/30. To allow the address only, write a regex that ends with it: `10\.245\.112\.10$`.
 
