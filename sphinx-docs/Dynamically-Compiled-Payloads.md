@@ -159,8 +159,8 @@ The following ability references `SharpSploit.dll` and dumps logon passwords usi
             - source: domain.user.name
               edge: has_hash
               target: domain.user.sha1
-  payloads:
-    - SharpSploit.dll
+        payloads:
+          - SharpSploit.dll
 ```
 
 #### Donut
