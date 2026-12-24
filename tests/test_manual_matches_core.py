@@ -10,6 +10,7 @@ import yaml
 
 from app.objects.c_adversary import Adversary
 from app.objects.c_objective import Objective
+from app.objects.c_operation import Operation
 from app.objects.c_planner import Planner
 from app.objects.c_source import Source
 from app.objects.secondclass.c_fact import Fact
@@ -105,6 +106,14 @@ class TestRules:
         rules = Source.load(dict(rules=[dict(action='DENY', trait='my.host.ip', match=match)])).rules
         assert match in ''.join(PAGES.values())
         assert await RuleSet(rules).is_fact_allowed(Fact(trait='my.host.ip', value=value)) is not matches
+
+
+def test_default_obfuscator_is_the_one_that_core_has():
+    """Each line that names the obfuscator used when a request has none."""
+    named = [name for text in PAGES.values() for line in text.splitlines() if 'obfuscator' in line and 'default' in line
+             for name in re.findall(r'\*([\w-]+)\*', line)]
+    assert len(named) >= 2
+    assert set(named) == {Operation(name='').obfuscator}
 
 
 def test_settings_file_is_the_one_that_core_has(monkeypatch):

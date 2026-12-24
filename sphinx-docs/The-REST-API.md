@@ -35,7 +35,7 @@ Execute a given ability against an agent, outside the scope of an operation.
 ```
 curl -H "KEY:$API_KEY" -X POST localhost:8888/plugin/access/exploit -d '{"paw":"$PAW","ability_id":"$ABILITY_ID","obfuscator":"plain-text"}'
 ```
-> You can optionally POST an obfuscator and/or a facts dictionary with key/value pairs to fill in any variables the chosen ability requires.
+> The obfuscator is optional: without it, the default of an operation is used (*plain-text*). The facts are optional too. They are a list of objects, each with a `trait` and a `value`, and fill in the variables that the chosen ability requires.
 ```
 {"paw":"$PAW","ability_id":"$ABILITY_ID","obfuscator":"base64","facts":[{"trait":"username","value":"admin"},{"trait":"password", "value":"123"}]}
 ```
