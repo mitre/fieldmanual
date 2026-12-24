@@ -129,7 +129,7 @@ curl -X POST -H "file:$payload" http://localhost:8888/file/download > some_file_
 
 ### Part 4
 
-Inside each instruction, there is an optional **uploads** property that contains a list of filenames to upload to the C2 after running the instruction and submitting the execution results. To implement this, add a file upload capability to your agent. If using the HTTP contact, the file upload should hit the `/file/upload` upload endpoint of the server.
+Inside each instruction, there is an optional **uploads** property that contains a list of filenames to upload to the C2 after running the instruction and submitting the execution results. To implement this, add a file upload capability to your agent. If using the HTTP contact, the file upload should hit the `/file/upload` upload endpoint of the server. Send the header `X-Request-Id: <host>-<paw>` with it: when it names no agent that the server knows, the server answers with status 400 and does not keep the file.
 
 ### Part #5
 

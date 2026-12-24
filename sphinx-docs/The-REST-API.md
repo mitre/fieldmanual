@@ -6,10 +6,10 @@ The original REST API has been deprecated. The new REST API v2 documentation can
 
 ### /api/rest
 
-You can interact with all parts of Caldera through the core REST API endpoint /api/rest. If you
-send requests to "localhost" - you are not required to pass a key header. If you send requests to
-127.0.0.1 or any other IP addresses, the key header is required. You can set the API key in the 
-conf/default.yml file. Some examples below will use the header, others will not, for example.
+You can interact with all parts of Caldera through the core REST API endpoint /api/rest. Every request to it
+needs an API key in the `KEY` header, also a request to "localhost". The keys are the settings `api_key_red` and
+`api_key_blue` in the [configuration file](Server-Configuration.md#configuration-file). In the examples below, the
+variable `API_KEY` holds the key.
 
 > Any request to this endpoint must include an "index" as part of the request, which routes it to the appropriate object type. 
 
@@ -56,7 +56,7 @@ curl -H "KEY:$API_KEY" 'http://localhost:8888/api/rest' -H 'Content-Type: applic
 
 #### DELETE
 
-Delete any operation. Operation ID must be a integer.
+Delete any operation.
 ```bash
 curl -H "KEY:$API_KEY" -X DELETE http://localhost:8888/api/rest -d '{"index":"operations","id":"$operation_id"}'
 ```
@@ -64,8 +64,10 @@ curl -H "KEY:$API_KEY" -X DELETE http://localhost:8888/api/rest -d '{"index":"op
 #### POST
 
 Change the state of any operation. In addition to finished, you can also use: paused, run_one_link or running.
+
+After `finished`, the operation first waits for the commands that agents still run, and then cleans up. It saves its fact source and its event log only after that, so do not read them at once.
 ```bash
-curl -X POST -H "KEY:$API_KEY" http://localhost:8888/api/rest -d '{"index":"operation", "op_id":123, "state":"finished"}'
+curl -X POST -H "KEY:$API_KEY" http://localhost:8888/api/rest -d '{"index":"operation", "op_id":"$operation_id", "state":"finished"}'
 ```
 
 #### PUT
@@ -78,15 +80,16 @@ curl -X PUT -H "KEY:$API_KEY" http://127.0.0.1:8888/api/rest -d '{"index":"opera
 Optionally, you can include:
 
 1) group (defaults to empty string)
-2) adversary_id (defaults to empty string)
-3) planner (defaults to *batch*)
-4) source (defaults to *basic*')
+2) adversary_id (defaults to empty string): without it, or with an ID that does not exist, the operation has an empty profile
+3) planner (defaults to *atomic*)
+4) source (defaults to *basic*)
 5) jitter (defaults to *2/8*)
 6) obfuscator (defaults to *plain-text*)
 7) visibility (defaults to *50*)
 8) autonomous (defaults to *1*)
-9) phases_enabled (defaults to *1*)
-10) auto_close (defaults to *0*)
+9) auto_close (defaults to *0*)
+10) use_learning_parsers (defaults to *0*)
+11) state (defaults to *running*)
 
 To learn more about these options, read the "What is an operation?" documentation section.           
 
@@ -94,7 +97,7 @@ To learn more about these options, read the "What is an operation?" documentatio
 
 Files can be uploaded to Caldera by POST'ing a file to the /file/upload endpoint. Uploaded files will be put in the exfil_dir location specified in the default.yml file.
 
-The `X-Request-Id` header should be set to `<agent_hostname>-<agent_paw_print>`. 
+The `X-Request-Id` header has to be `<agent_hostname>-<agent_paw_print>` of an agent that the server knows. Otherwise the server answers with status 400 and does not keep the file.
 
 #### Example (linux)
 ```bash

@@ -1,23 +1,39 @@
-"""What the manual says about data files, rules, settings and versions is true for core.
+"""What the manual says about data files, rules, settings, requests and versions is true for core.
 
 Run from the caldera root, e.g. ``python -m pytest plugins/fieldmanual/tests``.
 """
+import argparse
+import json
 import re
+import shlex
 from collections import defaultdict
 from pathlib import Path
 
 import marshmallow as ma
 import pytest
 import yaml
+from aiohttp import FormData, web
 
+from app.api.rest_api import RestApi
+from app.contacts.contact_http import Contact
 from app.objects.c_adversary import Adversary
+from app.objects.c_agent import Agent
 from app.objects.c_objective import Objective
+from app.objects.c_obfuscator import Obfuscator
 from app.objects.c_operation import Operation
 from app.objects.c_planner import Planner
 from app.objects.c_source import Source
 from app.objects.secondclass.c_fact import Fact
+from app.service.app_svc import AppService
+from app.service.auth_svc import AuthService
+from app.service.contact_svc import ContactService
 from app.service.data_svc import DataService
+from app.service.event_svc import EventService
 from app.service.file_svc import FileSvc
+from app.service.knowledge_svc import KnowledgeService
+from app.service.learning_svc import LearningService
+from app.service.planning_svc import PlanningService
+from app.service.rest_svc import RestService
 from app.utility.base_service import BaseService
 from app.utility.base_world import BaseWorld
 from app.utility.config_util import SECRET_OPTIONS, make_secure_config
@@ -28,12 +44,13 @@ CORE = PLUGIN.parents[1]
 PAGES = {str(page.relative_to(PLUGIN)): page.read_text(encoding='utf-8') for page in sorted((PLUGIN / 'sphinx-docs').glob('*.md'))}
 # a key that only this kind of data file has -> what core loads the file as
 KINDS = dict(atomic_ordering=Adversary, goals=Objective, rules=Source, adjustments=Source, module=Planner)
+BLOCK = re.compile(r'^ *```[^\n]*\n(.*?)^ *```', re.S | re.M)
 
 
 def _examples():
     """Every data file, or part of one, that a page shows -> its place, what it is loaded as, and its content."""
     for page, text in PAGES.items():
-        for block in re.finditer(r'^ *```\w*\n(.*?)^ *```', text, re.S | re.M):
+        for block in BLOCK.finditer(text):
             place = '%s:%d' % (page, text.count('\n', 0, block.start()) + 1)
             try:
                 content = yaml.safe_load(block[1])
@@ -63,7 +80,7 @@ def _rules_of(heading):
 class TestExamples:
 
     def test_subjects_are_found(self):
-        assert len(EXAMPLES) >= 22
+        assert len(EXAMPLES) >= 24
         assert {kind for _, kind, _ in EXAMPLES} == {None, *KINDS.values()}
 
     @pytest.mark.parametrize('kind, content', [example[1:] for example in EXAMPLES], ids=[example[0] for example in EXAMPLES])
@@ -143,6 +160,184 @@ def test_no_page_gives_a_value_that_each_server_makes_itself():
     assert len(values) >= 6
     assert len([option for option in values if any(option in text for text in PAGES.values())]) >= 5
     assert found == []
+
+
+class Curl(argparse.ArgumentParser):
+    """The options of curl that the pages use. Another one is an error."""
+
+    def __init__(self):
+        super().__init__(allow_abbrev=False)
+        for names in (('-s',), ('-k',)):
+            self.add_argument(*names, action='store_true')
+        for names in (('-X', '--request'), ('-d', '--data'), ('-F', '--form')):
+            self.add_argument(*names)
+        self.add_argument('-H', '--header', action='append', default=[])
+        self.add_argument('url')
+
+    def error(self, message):
+        raise ValueError(message)
+
+
+def _requests():
+    """Every request that a page shows -> its place, the command without what the shell does with the answer, and the texts
+    that the lines before it put into variables."""
+    for page, text in PAGES.items():
+        for block in BLOCK.finditer(text):
+            first = text.count('\n', 0, block.start()) + 2
+            variables = dict(re.findall(r"^(\w+)=\$\(echo '(.*)' \| base64\)$", block[1], re.M))
+            for number, line in enumerate(block[1].splitlines(), first):
+                if line.strip().startswith('curl '):
+                    yield '%s:%d' % (page, number), re.split(r' [|>] |;', line)[0], variables
+
+
+REQUESTS = list(_requests())
+
+
+@pytest.fixture
+async def server(aiohttp_client, tmp_path, monkeypatch):
+    """A client of the older API of core. The files of the server are in a folder of its own, and no operation runs."""
+    async def do_nothing(*_):
+        pass
+
+    monkeypatch.setattr(BaseService, '_services', {})
+    monkeypatch.setattr(BaseWorld, '_app_configuration', {})
+    monkeypatch.setattr(Operation, 'run', do_nothing)
+    monkeypatch.setattr(EventService, 'fire_event', lambda *_, **__: do_nothing())
+    monkeypatch.chdir(CORE)
+    settings = {**BaseWorld.strip_yml('conf/default.yml')[0], 'exfil_dir': str(tmp_path / 'exfil')}
+    key = settings['api_key_red']
+    BaseWorld.apply_config('main', settings, apply_hash=True)  # keeps only a hash of the key
+    for name in ('agents', 'payloads'):
+        BaseWorld.apply_config(name, BaseWorld.strip_yml('conf/%s.yml' % name)[0])
+    app = web.Application()
+    app_svc, data_svc = AppService(app), DataService()
+    for service in (KnowledgeService, LearningService, PlanningService, RestService, ContactService, EventService, FileSvc):
+        service()
+    auth_svc, services = AuthService(), app_svc.get_services()
+    await RestApi(services).enable()
+    await Contact(services).start()
+    await auth_svc.apply(app, settings['users'])
+    await auth_svc.set_login_handlers(services)
+    monkeypatch.chdir(tmp_path)
+    for folder in ('object_store', 'payloads', 'results'):
+        (tmp_path / 'data' / folder).mkdir(parents=True)
+
+    agent = Agent(paw='abcdef', host='a-host', platform='linux', executors=['sh'])
+    adversary = Adversary(adversary_id='a-profile', name='a profile', atomic_ordering=[])
+    planner = Planner(planner_id='a', name=settings['objects.planners.default'], module='app.planners.atomic')
+    operation = Operation(id='an-operation', name='an operation', agents=[agent], adversary=adversary, planner=planner)
+    operation.set_start_details()
+    obfuscator = Obfuscator(name=operation.obfuscator, description='', module='app.obfuscators.plain_text')
+    source = Source(id='a-source', name='basic')
+    objective = Objective(id='495a9828-cab1-44dd-a0ca-66e58177d8cc', name='default')
+    for stored in (agent, adversary, planner, operation, obfuscator, source, objective):
+        stored.access = BaseWorld.Access.RED
+        await data_svc.store(stored)
+    client = await aiohttp_client(app)
+    client.data_svc, client.key, client.exfil_dir = data_svc, key, tmp_path / 'exfil'
+    client.agent, client.operation, client.adversary = agent, operation, adversary
+    return client
+
+
+class TestRequests:
+    """What the pages say about requests, sent to core."""
+
+    @staticmethod
+    async def _upload(server, sender, content='text'):
+        data = FormData()
+        data.add_field('data', content, filename='file.txt')
+        return await server.post('/file/upload', data=data, headers={'X-Request-Id': sender})
+
+    @staticmethod
+    def _get_files(server):
+        return {str(file.parent.relative_to(server.exfil_dir)) for file in server.exfil_dir.rglob('file.txt')}
+
+    def test_subjects_are_found(self):
+        assert len(REQUESTS) >= 15
+
+    @pytest.mark.parametrize('line, variables', [request[1:] for request in REQUESTS], ids=[request[0] for request in REQUESTS])
+    async def test_every_request_is_accepted(self, server, line, variables, tmp_path, caplog):
+        """With real values in the places that the reader fills in. A name that is not known here is an error."""
+        paw, names = server.agent.paw, dict(API_KEY=server.key, operation_id=server.operation.id,
+                                            adversary_id=server.adversary.adversary_id, payload='a-payload.txt')
+        names.update({name: paw for name in ('paw', 'agent_paw')}, id='a-command', **dict.fromkeys(('output', 'stderr'), 'dGV4dA=='),
+                     **dict.fromkeys(('exit_code', 'status', 'pid'), 0))
+
+        def fill_in(text):
+            text = text.replace('`hostname`', server.agent.host).replace('#{paw}', paw)
+            return re.sub(r'\$(\w+)', lambda name: str(names[name[1]]), text)
+
+        def fill_in_json(text):
+            return re.sub(r'"\$(\w+)"|\$(\w+)', lambda name: json.dumps(names[name[1] or name[2]]), text)
+
+        curl = Curl().parse_args(shlex.split(line)[1:])
+        path = re.sub(r'^(https?://)?[^/]+', '', curl.url)
+        if path.startswith('/plugin/'):
+            pytest.skip('A plugin answers this, not core.')
+        headers = dict(re.split(': ?', fill_in(header), maxsplit=1) for header in curl.header)
+        if 'file' in headers:
+            (tmp_path / 'data' / 'payloads' / headers['file']).write_text('text', encoding='utf-8')
+        data = FormData() if curl.form else None
+        if curl.form:
+            assert re.fullmatch(r'\w+=@.*', curl.form)
+            data.add_field(curl.form.partition('=')[0], 'text', filename='file.txt')
+        elif curl.data and curl.data[1:] in variables:
+            data = BaseWorld.encode_string(fill_in_json(variables[curl.data[1:]]))
+        elif curl.data:
+            data = json.dumps(json.loads(fill_in_json(curl.data)))
+        method = curl.request or ('POST' if data else 'GET')
+        if 'KEY' in headers:  # The page says that each of these needs a key, also with this address.
+            without = {**headers, 'Host': 'localhost'}
+            del without['KEY']
+            assert (await server.request(method, path, data=data, headers=without, allow_redirects=False)).status != 200
+        before = {name: list(stored) for name, stored in server.data_svc.ram.items()}
+
+        answer = await server.request(method, path, data=data, headers=headers, allow_redirects=False)
+
+        assert answer.status == 200, await answer.text()
+        assert [record.getMessage() for record in caplog.records if record.levelname == 'ERROR'] == []
+        if method == 'DELETE':
+            assert [name for name, stored in server.data_svc.ram.items() if len(stored) < len(before[name])] == [json.loads(data)['index']]
+
+    async def test_defaults_of_an_operation(self, server):
+        """Core looks for exactly the values that the page lists, and has their defaults."""
+        class Asked(dict):
+            defaults = {}
+
+            def get(self, name, default=None):
+                self.defaults[name] = default
+                return super().get(name, default)
+
+            def pop(self, name, *default):
+                self.defaults.update(dict.fromkeys([name], *default) if default else {})
+                return super().pop(name, *default)
+
+        await server.data_svc.get_service('rest_svc').create_operation(dict(access=[BaseWorld.Access.RED]), Asked(name='test'))
+        listed = dict(re.findall(r'^\d+\) (\w+) \(defaults to (.+?)\)', '\n'.join(PAGES.values()), re.M))
+        assert len(listed) >= 8
+        assert listed == {name: '*%s*' % default if str(default) else 'empty string' for name, default in Asked.defaults.items()}
+
+    @pytest.mark.parametrize('sender', ['', 'a-host', 'a-host-unknown'])
+    async def test_header_of_an_upload_has_to_name_an_agent(self, server, sender):
+        """Each page that describes the header names the status of the answer."""
+        lines = {page: line for page, text in PAGES.items() for line in text.splitlines() if re.search('X-Request-Id.*status', line)}
+        assert len(lines) >= 3
+        answer = await self._upload(server, sender)
+        assert {page: re.findall(r'\bstatus (\d+)', line) for page, line in lines.items()} == dict.fromkeys(lines, [str(answer.status)])
+        assert not self._get_files(server)
+
+    async def test_folder_of_an_upload(self, server):
+        agent, text = '%s-%s' % (server.agent.host, server.agent.paw), PAGES['sphinx-docs/Exfiltration.md']
+        name, = set(re.findall(r'(\w+)_<time>`', text))
+        for content in ('first', 'second'):
+            assert (await self._upload(server, agent, content)).status == 200
+        during = self._get_files(server)
+        assert len(during) == 1 and during.pop().startswith('%s/%s_' % (agent, server.operation.name))
+        server.operation.state = server.operation.states['FINISHED']
+        for content in ('first', 'second'):
+            assert (await self._upload(server, agent, content)).status == 200
+        after = self._get_files(server)
+        assert len([folder for folder in after if folder.startswith('%s/%s_' % (agent, name))]) == 2
 
 
 @pytest.mark.parametrize('field', ['atomic_ordering', 'phases'])

@@ -11,15 +11,19 @@ curl -X POST -F 'data=@/file/path/' --header "X-Request-Id:`hostname`-#{paw}" ht
 Note: localhost could be rejected in place of the server IP. In this case you will get error 7. You should type out the full IP.
 These files are sent from the agent to server_ip/file/upload at which point the server places these files inside the directory specified by [/conf/default.yml to key "exfil_dir"](Server-Configuration.md#configuration-file). By default it is set to `/tmp/caldera`.
 
+The `X-Request-Id` header has to name an agent that the server knows, as `<host>-<paw>`. Otherwise the server answers with status 400 and does not keep the file.
+
+While an operation with this agent runs, the file goes into the folder of that operation and replaces an earlier file with the same name from the same agent. At other times, it goes into a new folder, `<host>-<paw>/no_running_operation_<time>`.
+
 ## Accessing Exfiltrated Files
 
 The server stores all exfiltrated files inside the directory specified by [/conf/default.yml to key "exfil_dir"](Server-Configuration.md#configuration-file). By default it is set to `/tmp/caldera`.
 
 Files can be accessed by pulling them directly from that location when on the server and manually unencrypting the files.
 
-To simplify accessing exfiltrated files from a running caldera server, you can go the the advanced section in the Caldera UI and click on the 'exfilled files' section.
+To simplify accessing exfiltrated files from a running caldera server, you can go to the configuration section in the Caldera UI and click on 'exfilled files'.
 
-From there you can select an operation (or all) from the drop down to see a listing of all the files in the exfil folder corresponding to the operation (specifically works with sandcat agents or any other agent using the same naming scheme for file upload folder) or in the directory along with the option to select any number of files to download directly to your machine.
+The page lists all files by agent (`<host>-<paw>`) and, below that, by operation. Files that came in while no operation with the agent ran are under `no_running_operation_<time>`. You can select any number of files and download them directly to your machine.
 
 All downloaded files will be unencrypted before passing along as a download.
 
