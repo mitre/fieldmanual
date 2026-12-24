@@ -30,6 +30,7 @@ Caldera can be installed quickly by executing the following commands in your ter
 git clone https://github.com/mitre/caldera.git --recursive
 cd caldera
 pip3 install -r requirements.txt
+pip3 install -r plugins/fieldmanual/requirements.txt
 pip3 install -r plugins/training/requirements.txt
 pip3 install lxml==6.2.1
 python3 server.py --insecure --build
@@ -57,9 +58,10 @@ Next, install the pip requirements. We recommend a Python virtual environment fo
 pip3 install -r requirements.txt
 ```
 
-The training and debrief plugins are enabled by default and do not load without packages of their own. Debrief needs `lxml`, and `reportlab` from the requirements of the training plugin:
+The fieldmanual, training and debrief plugins are enabled by default and need packages of their own. The fieldmanual plugin builds this documentation with them; the other two do not load without them. Debrief needs `lxml`, and `reportlab` from the requirements of the training plugin:
 
 ```sh
+sudo pip3 install -r plugins/fieldmanual/requirements.txt
 sudo pip3 install -r plugins/training/requirements.txt
 sudo pip3 install lxml==6.2.1
 ```
@@ -128,7 +130,7 @@ Run the following commands on the machine with internet access. These commands w
 ```sh
 git clone https://github.com/mitre/caldera.git --recursive --branch x.x.x
 mkdir caldera/python_deps
-pip3 download -r caldera/requirements.txt -r caldera/plugins/training/requirements.txt lxml==6.2.1 --dest caldera/python_deps
+pip3 download -r caldera/requirements.txt -r caldera/plugins/fieldmanual/requirements.txt -r caldera/plugins/training/requirements.txt lxml==6.2.1 --dest caldera/python_deps
 ```
 
 The `caldera` directory now needs to be copied to the offline server (via `scp`, sneakernet, etc).
@@ -136,7 +138,7 @@ The `caldera` directory now needs to be copied to the offline server (via `scp`,
 On the offline server, the dependencies can then be installed with `pip3`:
 
 ```sh
-pip3 install -r caldera/requirements.txt -r caldera/plugins/training/requirements.txt lxml==6.2.1 --no-index --find-links caldera/python_deps
+pip3 install -r caldera/requirements.txt -r caldera/plugins/fieldmanual/requirements.txt -r caldera/plugins/training/requirements.txt lxml==6.2.1 --no-index --find-links caldera/python_deps
 ```
 
 Caldera can then be started as usual on the offline server:
