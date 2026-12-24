@@ -19,27 +19,24 @@ Caldera's configuration file is located at `conf/local.yml`, written on the firs
 
 Configuration file changes must be made while the server is shut down. Any changes made to the configuration file while the server is running will be overwritten.
 
-The value set for `app.frontend.api_base_url` is used to configure the Caldera v5 Vue UI when the Caldera server is started with the `--build` flag. It has been observed that in some situations the default configuration values can cause the UI to appear unresponsive due to misrouted requests. This mainly occurs when the server is running on a host different than the UI is being accessed from. In these cases, the value should be changed to the appropriate URL for the UI to route requests to.
-
-The YAML configuration file contains all the configuration variables Caldera requires to boot up and run. A documented configuration file is below:
+The YAML configuration file contains all the configuration variables Caldera requires to boot up and run. At its first start the server writes random API keys, passwords, salt and encryption key into `conf/local.yml`. It prints the API keys and the passwords of the users only then, because the file holds their hashes. A documented configuration file is below:
 
 ```yaml
 ability_refresh: 60  # Interval at which ability YAML files will refresh from disk 
-api_key_blue: BLUEADMIN123  # API key which grants access to Caldera blue
-api_key_red: ADMIN123  # API key which grants access to Caldera red
+api_key_blue: REPLACE_WITH_RANDOM_VALUE  # API key which grants access to Caldera blue
+api_key_red: REPLACE_WITH_RANDOM_VALUE  # API key which grants access to Caldera red
 app.contact.dns.domain: mycaldera.caldera  # Domain for the DNS contact server
-app.contact.dns.socket: 0.0.0.0:53  # Listen host and port for the DNS contact server
+app.contact.dns.socket: 0.0.0.0:8853  # Listen host and port for the DNS contact server
 app.contact.gist: API_KEY  # API key for the GIST contact
 app.contact.html: /weather  # Endpoint to use for the HTML contact
 app.contact.http: http://0.0.0.0:8888  # Server to connect to for the HTTP contact
 app.contact.tcp: 0.0.0.0:7010  # Listen host and port for the TCP contact server
 app.contact.udp: 0.0.0.0:7011  # Listen host and port for the UDP contact server
 app.contact.websocket: 0.0.0.0:7012  # Listen host and port for the Websocket contact server
-app.frontend.api_base_url: http://localhost:8888
 objects.planners.default: atomic  # Specify which planner should be used by default (works for all objects, just replace `planners` with the appropriate object type name)
 crypt_salt: REPLACE_WITH_RANDOM_VALUE  # Salt for file encryption
-encryption_key: ADMIN123  # Encryption key for file encryption
-exfil_dir: /tmp  # The directory where files exfiltrated through the /file/upload endpoint will be stored
+encryption_key: REPLACE_WITH_RANDOM_VALUE  # Encryption key for file encryption
+exfil_dir: /tmp/caldera  # The directory where files exfiltrated through the /file/upload endpoint will be stored
 host: 0.0.0.0  # Host the server will listen on 
 plugins:  # List of plugins to enable
 - access
@@ -47,7 +44,6 @@ plugins:  # List of plugins to enable
 - compass
 - debrief
 - fieldmanual
-- gameboard
 - manx
 - response
 - sandcat
@@ -60,18 +56,17 @@ requirements:  # Caldera requirements
   go:
     command: go version
     type: installed_program
-    version: 1.11
+    version: 1.19
   python:
     attr: version
     module: sys
     type: python_module
-    version: 3.8.0
+    version: 3.11.0
 users:  # User list for Caldera blue and Caldera red
   blue:
-    blue: admin  # Username and password
+    blue: REPLACE_WITH_RANDOM_VALUE  # Username and password
   red:
-    admin: admin
-    red: admin
+    red: REPLACE_WITH_RANDOM_VALUE
 ```
 
 ## Custom configuration files

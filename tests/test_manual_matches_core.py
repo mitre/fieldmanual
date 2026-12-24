@@ -17,7 +17,7 @@ from app.service.data_svc import DataService
 from app.service.file_svc import FileSvc
 from app.utility.base_service import BaseService
 from app.utility.base_world import BaseWorld
-from app.utility.config_util import SECRET_OPTIONS
+from app.utility.config_util import SECRET_OPTIONS, make_secure_config
 from app.utility.rule_set import RuleSet
 
 PLUGIN = Path(__file__).resolve().parents[1]
@@ -107,6 +107,20 @@ class TestRules:
         assert await RuleSet(rules).is_fact_allowed(Fact(trait='my.host.ip', value=value)) is not matches
 
 
+def test_settings_file_is_the_one_that_core_has(monkeypatch):
+    """Each setting shown has the value in conf/default.yml, or a placeholder where the first start writes its own value."""
+    monkeypatch.chdir(CORE)
+    shipped, written = BaseWorld.strip_yml('conf/default.yml')[0], make_secure_config()
+    placeholder = shipped['crypt_salt']
+    expected = {name: value if written[name] == value else placeholder for name, value in shipped.items()}
+    expected['users'] = {group: dict.fromkeys(users, placeholder) for group, users in written['users'].items()}
+    blocks = [yaml.safe_load(block) for text in PAGES.values() for block in re.findall(r'^```yaml\n(.*?)^```', text, re.S | re.M)]
+    files = [block for block in blocks if isinstance(block, dict) and len(block.keys() & shipped.keys()) > 1]
+
+    assert files and max(len(file) for file in files) >= 20
+    assert [(name, value) for file in files for name, value in file.items() if expected.get(name) != value] == []
+
+
 def test_no_page_gives_a_value_that_each_server_makes_itself():
     """The first start writes a random value for each of these settings, so the one in conf/default.yml is not the one to
     use. Lines of a settings file show how a setting is written. A value that is an ordinary word counts beside its setting."""
@@ -114,7 +128,7 @@ def test_no_page_gives_a_value_that_each_server_makes_itself():
     values = {option: shipped[option] for option in SECRET_OPTIONS}
     found = [(page, number, option) for page, text in PAGES.items() for number, line in enumerate(text.splitlines(), 1)
              for option, value in values.items()
-             if value in line and (option in line or not value.isalpha()) and not re.match(r'[\w.]+: ', line)]
+             if value in line and (option in line or not value.isalpha()) and not re.match(r' *[\w.]+: ', line)]
     assert len(values) >= 6
     assert len([option for option in values if any(option in text for text in PAGES.values())]) >= 5
     assert found == []
