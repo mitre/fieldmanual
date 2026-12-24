@@ -11,7 +11,7 @@ Within the Caldera configuration file, adjust the following entries according to
 - `app.contact.tunnel.ssh.host_key_passphrase`: Passphrase for the server's SSH private host key. The server will use this passphrase to read the private host key file provided in `app.contact.tunnel.ssh.host_key_file`.
 - `app.contact.tunnel.ssh.socket`: Indicates the IP address and port that the Caldera server will listen on for SSH tunneling connections (e.g. `0.0.0.0:8022`).
 - `app.contact.tunnel.ssh.user_name`: User name that agents will use to authenticate to the Caldera server via SSH. The default value is `sandcat`.
-- `app.contact.tunnel.ssh.user_password`: Password that agents will use to authenticate to the Caldera server via SSH. The default value is `s4ndc4t!`.
+- `app.contact.tunnel.ssh.user_password`: Password that agents will use to authenticate to the Caldera server via SSH. The server writes a random password into `conf/local.yml` at its first start; look it up there. With `--insecure` the server uses the one in `conf/default.yml`.
 
 Once the configuration entries are set, simply start the Caldera server up as normal via the `server.py` Python program, and Caldera will automatically attempt to start an SSH server that listens on the specified socket (`app.contact.tunnel.ssh.socket`). 
 
@@ -35,9 +35,10 @@ When authenticating to the provided SSH server, the sandcat agent will use the u
 The following commandline will start a sandcat agent that will open up an SSH tunnel to the Caldera c2 server at `192.168.140.1:8022`, and the tunneled communications will be sent to the c2 server's HTTP endpoint at `192.168.140.1:8888`:
 ```sh
 server="http://192.168.140.1:8888";
+password='<value of app.contact.tunnel.ssh.user_password>';
 curl -s -X POST -H "file:sandcat.go" -H "platform:linux" $server/file/download > sandcat.go;
 chmod +x sandcat.go;
-./sandcat.go -server $server -v -tunnelProtocol SSH -tunnelAddr 8022 -tunnelUser sandcat -tunnelPassword s4ndc4t!
+./sandcat.go -server $server -v -tunnelProtocol SSH -tunnelAddr 8022 -tunnelUser sandcat -tunnelPassword "$password"
 ```
 
 The above Linux agent will produce verbose output similar to the following:
