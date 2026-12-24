@@ -6,6 +6,7 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
+import marshmallow as ma
 import pytest
 import yaml
 
@@ -142,6 +143,16 @@ def test_no_page_gives_a_value_that_each_server_makes_itself():
     assert len(values) >= 6
     assert len([option for option in values if any(option in text for text in PAGES.values())]) >= 5
     assert found == []
+
+
+@pytest.mark.parametrize('field', ['atomic_ordering', 'phases'])
+def test_message_names_the_field_with_the_bad_step(field):
+    line = next(line for text in PAGES.values() for line in re.split(r'(?<=\.)\s', text) if 'bad step is refused' in line)
+    steps = [{'ability_id': 123}]
+    with pytest.raises(ma.ValidationError) as error:
+        Adversary.schema.load(dict(name='test', **{field: steps if field == 'atomic_ordering' else {'1': steps}}))
+    assert list(error.value.messages) == [field]
+    assert '`%s`' % field in line
 
 
 # a program that Caldera needs, and the versions behind its name

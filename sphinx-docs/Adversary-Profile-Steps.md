@@ -202,7 +202,8 @@ The example files start with a comment that says so.
 ## API and operation report
 
 **The API:** `/api/v2/adversaries` takes and returns steps in the form above. A bad step is refused with status 422 and
-a message that names `atomic_ordering`; nothing is stored. The older `/api/rest` interface answers 400 in the same case.
+a message that names `atomic_ordering`, or `phases` when the steps came in that old form; nothing is stored. The older
+`/api/rest` interface answers 400 in the same case.
 
 **Operation report:** each command of the report has a `step_id` when it belongs to a step object, and the report has
 a list `skipped_steps` next to `skipped_abilities` (see [Operation Results](Operation-Results.md#operation-report)).

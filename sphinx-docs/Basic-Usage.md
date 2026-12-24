@@ -27,7 +27,7 @@ To deploy an agent:
 
 To kill an agent, use the "Kill Agent" button under the agent-specific settings. The agent will terminate on its next beacon.
 
-To remove the agent from Caldera (will not kill the agent), click the red X. Running agents remove from Caldera will reappear when they check in.
+To remove the agent from Caldera (will not kill the agent), click the red X. A running agent that you remove comes back when it calls in again. Until then, a running operation gives it no new steps and no cleanup commands.
 
 ### Agent Settings
 
@@ -37,7 +37,7 @@ Several configuration options are available for agents:
 * **Watchdog Timer**: Set the number of seconds to wait, once the server is unreachable, before killing an agent. This timer is applied to all newly-created agents.
 * **Untrusted Timer**: Set the number of seconds to wait before marking a missing agent as untrusted. Operations will not generate new links for untrusted agents. This is a global timer and will affect all running and newly-created agents.
 * **Implant Name**: The base name of newly-spawned agents. If necessary, an extension will be added when an agent is created (e.g. `splunkd` will become `splunkd.exe` when spawning an agent on a Windows machine).
-* **Bootstrap Abilities**: A comma-separated list of ability IDs to be run on a new agent beacon. By default, this is set to run a command which clears command history.
+* **Bootstrap Abilities**: A comma-separated list of ability IDs to be run on a new agent beacon. By default, this is set to run a command which clears command history: on Linux and macOS it empties the file `.bash_history` of the user who runs the agent. This holds for terminal agents (Manx) too.
 * **Deadman Abilities**: A comma-separated list of ability IDs to be run immediately prior to agent termination. The agent must support deadman abilities in order for them to run.
 
 Agents have a number of agent-specific settings that can be modified by clicking on the button under the 'PID' column for the agent:
@@ -91,7 +91,7 @@ Please note that only one of singleton or repeatable should be True at any one t
 For each platform, there should be a list of executors. In the default Sandcat deployment, Darwin and Linux platforms can use sh and Windows can use psh (PowerShell) or cmd (command prompt).
 
 Each platform block consists of a:
-* command (required)
+* command (required, unless a plugin makes the command from `language` and `code`, see [Dynamically-Compiled Payloads](Dynamically-Compiled-Payloads.md))
 * payload (optional)
 * uploads (optional)
 * cleanup (optional)
@@ -115,7 +115,7 @@ The following global variables are defined within Caldera:
 * `#{payload}` and `#{payload:<uuid>}` are used primarily in cleanup commands to denote a payload file downloaded by an agent.
 * `#{app.*}` are configuration items found in your main Caldera configuration (e.g., `conf/default.yml`) with a prefix of `app.`. Variables starting with `app.` that are not found in the Caldera configuration are not treated as global variables and can be subject to fact substitution.
 
-**Payload**: A comma-separated list of files which the ability requires in order to run. In the windows executor above, the payload is wifi.ps1. This means, before the ability is used, the agent will download wifi.ps1 from Caldera. If the file already exists, it will not download it. You can store any type of file in the payload directories of any plugin.
+**Payload**: A comma-separated list of files which the ability requires in order to run. In the windows executor above, the payload is wifi.ps1. This means, before the ability is used, the agent will download wifi.ps1 from Caldera. If a file with this name is there already, the Sandcat agent uses that one, and a terminal agent (Manx) replaces it. After the command, the agent deletes the file, unless the ability has `delete_payload: false`. You can store any type of file in the payload directories of any plugin.
 
 > Did you know that you can assign functions to execute on the server when specific payloads are requested for download? An example of this is the sandcat.go file. Check the plugins/sandcat/hook.py file to see how special payloads can be handled.
 
@@ -154,9 +154,9 @@ Below is an example ability that uses the `uploads` keyword:
           - ./localpath.txt
 ```
 
-**Cleanup**: An instruction that will reverse the result of the command. This is intended to put the computer back into the state it was before the ability was used. For example, if your command creates a file, you can use the cleanup to remove the file. Cleanup commands run after an operation, in the reverse order they were created. Cleaning up an operation is also optional, which means you can start an operation and instruct it to skip all cleanup instructions. 
+**Cleanup**: An instruction that will reverse the result of the command. This is intended to put the computer back into the state it was before the ability was used. For example, if your command creates a file, you can use the cleanup to remove the file. Cleanup commands run after an operation, in the reverse order they were created. They start when the commands that agents still run have ended, or when the time for their answers is over. Cleaning up an operation is also optional, which means you can start an operation and instruct it to skip all cleanup instructions. 
 
-Cleanup is not needed for abilities, like above, which download files through the payload block. Upon an operation completing, all payload files will be removed from the client (agent) computers.
+Cleanup is not needed for abilities, like above, which download files through the payload block. The agent deletes these files itself, right after the command, unless the ability has `delete_payload: false`.
 
 **Parsers**: A list of parsing modules which can parse the output of the command into new facts. Interested in this topic? Check out [how Caldera parses facts](Parsers.md), which goes into detail about parsers. 
 
@@ -168,7 +168,7 @@ Abilities can also make use of two Caldera REST API endpoints, file upload and d
 
 ### Bootstrap and Deadman Abilities 
 
-Bootstrap Abilities are abilities that run immediately after sending their first beacon in. A bootstrap ability can be added through the GUI by entering the ability id into the 'Bootstrap Abilities' field in the 'Agents' tab. Alternatively, you can edit the `conf/agents.yml` file and include the ability id in the bootstrap ability section of the file (ensure the server is turned off before editing any configuration files).
+Bootstrap Abilities are abilities that an agent runs right after its first contact with the server. Terminal agents (Manx) run them too. A bootstrap ability can be added through the GUI by entering the ability id into the 'Bootstrap Abilities' field in the 'Agents' tab. Alternatively, you can edit the `conf/agents.yml` file and include the ability id in the bootstrap ability section of the file (ensure the server is turned off before editing any configuration files).
 
 Deadman Abilities are abilities that an agent runs just before graceful termination. When the Caldera server receives an initial beacon from an agent that supports deadman abilities, the server will immediately send the configured deadman abilities, along with any configured bootstrap abilities, to the agent. The agent will save the deadman abilities and execute them if terminated via the GUI or if self-terminating due to watchdog timer expiration or disconnection from the C2. Deadman abilities can be added through the GUI by entering a comma-separated list of ability IDs into the 'Deadman Abilities' field in the 'Agents' tab. Alternatively, you can edit the 'conf/agents.yml' file and include the ability ID in the 'deadman_abilities' section of the file (ensure the server is turned off before editing any configuration files).
 

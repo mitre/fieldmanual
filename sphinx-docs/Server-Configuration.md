@@ -103,7 +103,8 @@ ldap:
 This will allow the `employee` user to log in as `uid=employee,cn=users,cn=accounts,dc=demo1,dc=freeipa,dc=org`. This
 user has an `objectClass` attribute that contains the value `organizationalperson`, so they will be logged in as a red
 team user. In contrast, the `admin` user does not have an `objectClass` of `organizationalperson` so they will be logged
-in as a blue team user.
+in as a blue team user. The same holds for a user whom the search under `dn` does not find. The server log then names
+the settings to check, `dn` and `user_attr`. When the LDAP server answers the search with an error, the login is refused.
 
 Be sure to change these settings to match your specific LDAP environment.
 

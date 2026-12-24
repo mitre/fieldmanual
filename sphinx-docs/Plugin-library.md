@@ -139,6 +139,8 @@ After you load the mock plugin and restart Caldera, all simulated agents will ap
 ## Manx
 
 The terminal plugin adds reverse-shell capability to Caldera, along with a TCP-based agent called Manx.
+In an operation, this agent runs one step after the other. It fetches the files of a step first, and the step fails if one of them is missing.
+The [README of the plugin](https://github.com/mitre/manx#the-ready-made-programs) names the systems on which its ready-made programs run.
 
 When this plugin is loaded, you'll get access to a new GUI page which allows you to drop reverse-shells on target hosts 
 and interact manually with the hosts. 
@@ -228,10 +230,10 @@ red actions by Caldera. Each human is built for a specific operating system and 
 OS applications to perform a variety of tasks.  Additionally, these humans can have various aspects of their behavior "tuned"
 to add randomization to the behaviors on the target system.
 
-On the Caldera server, there are additional python packages required in order to use the Human plugin.
-These python packages can be installed by navigating to the `plugins/human/` directory and running the command `pip3 install -r requirements.txt`
+The Human plugin needs no additional python packages on the Caldera server. When the plugin is enabled in the configuration
+file, it is ready for use. The server log says which packages each action needs on the target machine. The deployment
+command installs them there.
 
-With the python package installed and the plugin enabled in the configuration file, the Human plugin is ready for use.
 When opening the plugin within Caldera, there are a few actions that the human can perform.
 Check the box for each action you would like the human to perform. 
 Once the actions are selected, then "Generate" the human.
