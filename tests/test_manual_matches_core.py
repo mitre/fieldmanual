@@ -124,7 +124,7 @@ def test_settings_file_is_the_one_that_core_has(monkeypatch):
     expected = {name: value if written[name] == value else placeholder for name, value in shipped.items()}
     expected['users'] = {group: dict.fromkeys(users, placeholder) for group, users in written['users'].items()}
     blocks = [yaml.safe_load(block) for text in PAGES.values() for block in re.findall(r'^```yaml\n(.*?)^```', text, re.S | re.M)]
-    files = [block for block in blocks if isinstance(block, dict) and len(block.keys() & shipped.keys()) > 1]
+    files = [block for block in blocks if isinstance(block, dict) and len(block.keys() & shipped.keys()) > 0]
 
     assert files and max(len(file) for file in files) >= 20
     assert [(name, value) for file in files for name, value in file.items() if expected.get(name) != value] == []
