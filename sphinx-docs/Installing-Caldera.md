@@ -1,6 +1,6 @@
 # Installing Apache Caldera
 
-Caldera can be installed in four commands using the [concise installation instructions](#concise) and, optionally, be installed and run using a [docker container](#docker-deployment).
+Caldera can be installed in a few commands using the [concise installation instructions](#concise) and, optionally, be installed and run using a [docker container](#docker-deployment).
 
 ## Requirements
 
@@ -10,7 +10,7 @@ Caldera aims to support a wide range of target systems, the core requirements ar
 * Python 3.11 or later (with pip3)
 * Node.js 22.12 or later, to build the web interface. Node.js 26 LTS is recommended.
 * A modern browser (Google Chrome is recommended)
-* The packages listed in the [requirements file](https://github.com/mitre/caldera/blob/master/requirements.txt)
+* The packages listed in the [requirements file](https://github.com/mitre/caldera/blob/master/requirements.txt), and those that the enabled plugins need
 
 ### Recommended
 
@@ -24,12 +24,14 @@ To set up a development environment for Caldera, and to dynamically compile agen
 
 ### Concise
 
-Caldera can be installed quickly by executing the following 4 commands in your terminal.
+Caldera can be installed quickly by executing the following commands in your terminal.
 
 ```sh
 git clone https://github.com/mitre/caldera.git --recursive
 cd caldera
 pip3 install -r requirements.txt
+pip3 install -r plugins/training/requirements.txt
+pip3 install lxml==6.2.1
 python3 server.py --insecure --build
 ```
 
@@ -54,6 +56,15 @@ Next, install the pip requirements. We recommend a Python virtual environment fo
 ```sh
 pip3 install -r requirements.txt
 ```
+
+The training and debrief plugins are enabled by default and do not load without packages of their own. Debrief needs `lxml`, and `reportlab` from the requirements of the training plugin:
+
+```sh
+sudo pip3 install -r plugins/training/requirements.txt
+sudo pip3 install lxml==6.2.1
+```
+
+If you enable another plugin that has a `requirements.txt`, install that file in the same way.
 
 Finally, start the server (optionally with startup [flags](Server-Configuration.md#startup-parameters) for additional logging):
 
@@ -117,7 +128,7 @@ Run the following commands on the machine with internet access. These commands w
 ```sh
 git clone https://github.com/mitre/caldera.git --recursive --branch x.x.x
 mkdir caldera/python_deps
-pip3 download -r caldera/requirements.txt --dest caldera/python_deps
+pip3 download -r caldera/requirements.txt -r caldera/plugins/training/requirements.txt lxml==6.2.1 --dest caldera/python_deps
 ```
 
 The `caldera` directory now needs to be copied to the offline server (via `scp`, sneakernet, etc).
@@ -125,7 +136,7 @@ The `caldera` directory now needs to be copied to the offline server (via `scp`,
 On the offline server, the dependencies can then be installed with `pip3`:
 
 ```sh
-pip3 install -r caldera/requirements.txt --no-index --find-links caldera/python_deps
+pip3 install -r caldera/requirements.txt -r caldera/plugins/training/requirements.txt lxml==6.2.1 --no-index --find-links caldera/python_deps
 ```
 
 Caldera can then be started as usual on the offline server:
