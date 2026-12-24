@@ -1,8 +1,9 @@
-"""What the manual says about data files, rules and settings is true for core.
+"""What the manual says about data files, rules, settings and versions is true for core.
 
 Run from the caldera root, e.g. ``python -m pytest plugins/fieldmanual/tests``.
 """
 import re
+from collections import defaultdict
 from pathlib import Path
 
 import pytest
@@ -141,3 +142,31 @@ def test_no_page_gives_a_value_that_each_server_makes_itself():
     assert len(values) >= 6
     assert len([option for option in values if any(option in text for text in PAGES.values())]) >= 5
     assert found == []
+
+
+# a program that Caldera needs, and the versions behind its name
+PROGRAM = re.compile(r'\b(python|node(?:\.?js)?|go(?:lang)?) +((?:v?\d[\d.]*\+?(?:, | or | and )?)+)', re.I)
+
+
+def _named_versions(text):
+    """The versions of programs in a text -> pairs of the program and a version"""
+    return [(program[1].lower()[:2], version) for program in PROGRAM.finditer(text) for version in re.findall(r'\d+(?:\.\d+)*', program[2])]
+
+
+def test_versions_are_those_of_core():
+    """Each version of a program is one that core's README asks for, and is written on one page only."""
+    asked, named = defaultdict(set), defaultdict(lambda: defaultdict(set))
+    for program, version in _named_versions((CORE / 'README.md').read_text(encoding='utf-8')):
+        asked[program].add(version)
+    for page, text in PAGES.items():
+        for program, version in _named_versions(text):
+            named[program][page].add(version)
+    assert len(asked) == len(named) == 3
+    assert {program: list(pages.values()) for program, pages in named.items()} == {program: [versions] for program, versions in asked.items()}
+
+
+def test_commands_name_no_release():
+    """The reader puts in the release, so no page has to change with a new one."""
+    releases = [release for text in PAGES.values() for release in re.findall(r'git clone .*--branch (\S+)', text)]
+    assert len(releases) >= 3
+    assert set(releases) == {'x.x.x'}

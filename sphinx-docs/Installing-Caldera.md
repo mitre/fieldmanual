@@ -7,8 +7,8 @@ Caldera can be installed in four commands using the [concise installation instru
 Caldera aims to support a wide range of target systems, the core requirements are listed below:
 
 * Linux or MacOS operating system
-* Python 3.8 or later (with pip3)
-* NodeJS v16 or later (for Caldera v5)
+* Python 3.11 or later (with pip3)
+* Node.js 20.19+, 22.12+ or later (to build the web interface)
 * A modern browser (Google Chrome is recommended)
 * The packages listed in the [requirements file](https://github.com/mitre/caldera/blob/master/requirements.txt)
 
@@ -16,7 +16,7 @@ Caldera aims to support a wide range of target systems, the core requirements ar
 
 To set up a development environment for Caldera, and to dynamically compile agents, the following is recommended:
 
-* GoLang 1.17+ (for optimal agent functionality)
+* GoLang 1.24+ (for optimal agent functionality)
 * Hardware: 8GB+ RAM and 2+ CPUs
 * The packages listed in the [dev requirements file](https://github.com/mitre/caldera/blob/master/requirements-dev.txt)
 
@@ -41,12 +41,6 @@ In general, the `git clone` command takes the form:
 
 ```sh
 git clone https://github.com/mitre/caldera.git --recursive --branch x.x.x
-```
-
-To install version 5.0.0, one would execute:
-
-```sh
-git clone https://github.com/mitre/caldera.git --recursive --branch 5.0.0
 ```
 
 Once the clone completes, we can jump in to the new `caldera` directory:
@@ -116,7 +110,7 @@ docker kill --signal=SIGINT [container ID]
 
 It is possible to use pip to install Caldera on a server without internet access. Dependencies will be downloaded to a machine with internet access, then copied to the offline server and installed.
 
-To minimize issues with this approach, the internet machine's platform and Python version should match the offline server. For example, if the offline server runs Python 3.8 on Ubuntu 20.04, then the machine with internet access should run Python 3.8 and Ubuntu 20.04.
+To minimize issues with this approach, the internet machine's platform and Python version should match the offline server: the same operating system in the same version, and the same version of Python.
 
 Run the following commands on the machine with internet access. These commands will clone the Caldera repository recursively (passing the desired version/release in x.x.x format) and download the dependencies using pip:
 

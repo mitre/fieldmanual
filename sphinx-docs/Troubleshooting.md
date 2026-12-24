@@ -10,7 +10,7 @@ If `donut-shellcode` installation fails, ensure that prerequisite packages are i
 ## Starting Caldera
 
 1. Ensure that Caldera has been cloned recursively. Plugins are stored in submodules and must be cloned along with the core code.
-1. Check that Python 3.8+ is installed and being used. 
+1. Check that a version of Python that [Caldera supports](Installing-Caldera.md#requirements) is installed and being used.
 1. Confirm that all `pip` requirements have been fulfilled.
 1. Run the Caldera server with the `--log DEBUG` parameter to see if there is additional output.
 1. Consider removing the `conf/local.yml` and letting Caldera recreate the file when the server runs again.
