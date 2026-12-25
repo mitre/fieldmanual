@@ -79,11 +79,11 @@ It is also important to note that a planner may define any required variables th
 
 ```python
     async def privilege_escalation(self):
-        ability_links = await self.planning_svc.get_links(self.operation, buckets=['privilege escalation'])
+        ability_links = await self.planning_svc.get_links(self.operation, buckets=['privilege-escalation'])
         paw = ability_links[0].paw if ability_links else None
         link_ids = [await self.operation.apply(l) for l in ability_links]
         await self.operation.wait_for_links_completion(link_ids)
-        successful = self.operation.has_fact('{}.privilege.root'.format(paw), True) or self.operation.has_fact('{}.privilege.admin'.format(paw), True)
+        successful = await self.operation.has_fact('{}.privilege.root'.format(paw), True) or await self.operation.has_fact('{}.privilege.admin'.format(paw), True)
         if successful:
             self.next_bucket = 'persistence'
         else:
@@ -99,7 +99,7 @@ It is also important to note that a planner may define any required variables th
 
     async def discovery(self):
         await self.planning_svc.exhaust_bucket(self, 'discovery', self.operation)
-        lateral_movement_unlocked = bool(len(await self.planning_svc.get_links(self.operation, buckets=['lateral_movement'])))
+        lateral_movement_unlocked = bool(len(await self.planning_svc.get_links(self.operation, buckets=['lateral-movement'])))
         if lateral_movement_unlocked:
             self.next_bucket = await self.planning_svc.default_next_bucket('discovery', self.state_machine)
         else:
@@ -107,11 +107,11 @@ It is also important to note that a planner may define any required variables th
             self.next_bucket = None
 
     async def lateral_movement(self):
-        await self.planning_svc.exhaust_bucket(self, 'lateral_movement', self.operation)
+        await self.planning_svc.exhaust_bucket(self, 'lateral-movement', self.operation)
         self.next_bucket = 'privilege_escalation'
 ```
 
-These bucket methods are where all inter-bucket transitions and intra-bucket logic will be encoded. For every bucket in our planner state machine, we must define a corresponding bucket method.
+These bucket methods are where all inter-bucket transitions and intra-bucket logic will be encoded. For every bucket in our planner state machine, we must define a corresponding bucket method. The planning service knows a bucket by the ATT&CK tactic of its abilities, which is written with a hyphen (`lateral-movement`). The name of a Python method cannot have one, so it has an underscore instead.
 
 Lets look at each of the bucket methods in detail:
 
@@ -149,7 +149,7 @@ This will create a planner in Caldera which will call the module we've created a
 
 ### Using the Planner
 
-To use the planner, create an Operation and select the "Use privileged_persistence planner" option in the planner dropdown (under Autonomous). Any selected planner will use the abilities in the selected adversary profile during the operation. Since abilities are automatically added to buckets which correlate to MITRE ATT&CK tactics, any abilities with the following tactics will be executed by the privileged_persistence planner: _privilege_escalation_, _persistence_, _collection_, _discovery_, and _lateral_movement_.
+To use the planner, create an Operation and select "privileged_persistence" in the planner dropdown. Any selected planner will use the abilities in the selected adversary profile during the operation. Since abilities are automatically added to buckets which correlate to MITRE ATT&CK tactics, any abilities with the following tactics will be executed by the privileged_persistence planner: _privilege_escalation_, _persistence_, _collection_, _discovery_, and _lateral_movement_.
 
 ## A Minimal Planner
 
@@ -210,9 +210,9 @@ One potentially useful Fact property for planners is the `score` property. This 
 Within a planner, these utilities are available from `self.planning_svc`:
 
 * `exhaust_bucket()` - Apply all links for specified bucket. Blocks execution until all links are completed, either after batch push, or separately for every pushed link. Allows a single agent to be specified.
-* `execute_links()` - Wait for links to complete and update stopping conditions.
+* `wait_for_links_and_monitor()` - Wait for links to complete and update stopping conditions.
 * `default_next_bucket()` - Returns next bucket as specified in the given state machine. If the current bucket is the last in the list, the bucket order loops from last bucket to first. Used in the above example to advance to the next bucket in the persistence and discovery buckets.
-* `add_ability_to_next_bucket()` - Applies a custom bucket to an ability. This can be used to organize abilities into buckets that aren't standard MITRE ATT&CK tactics.
+* `add_ability_to_bucket()` - Applies a custom bucket to an ability. This can be used to organize abilities into buckets that aren't standard MITRE ATT&CK tactics.
 * `execute_planner()` - Executes the default planner execution flow, progressing from bucket to bucket. Execution will stop if: all buckets have been executed (`self.next_bucket` is set to `None`), planner stopping conditions have been met, or the operation is halted.
 * `get_links()` - For an operation and agent combination, create links (that can be executed). When no agent is supplied, links for all agents in an operation are returned. Uses `operation.all_facts()` to determine if an ability has been unlocked. Used in the above example in the discovery bucket to determine if any lateral movement abilities have been unlocked.
 * `get_cleanup_links()` - Generates cleanup links for a given operation, to be run when a operation is completed.

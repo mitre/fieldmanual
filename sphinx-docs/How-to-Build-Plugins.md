@@ -4,7 +4,7 @@ Building your own plugin allows you to add custom functionality to Caldera.
 
 A plugin can be nearly anything, from a RAT/agent (like Sandcat) to a new GUI or a collection of abilities that you want to keep in "closed-source". 
 
-Plugins are stored in the plugins directory. If a plugin is also listed in the local.yml file, it will be loaded into Caldera each time the server starts. A plugin is loaded through its hook.py file, which is "hooked" into the core system via the server.py (main) module.
+Plugins are stored in the plugins directory. If a plugin is also listed under `plugins` in the `conf/local.yml` file, it will be loaded into Caldera each time the server starts. A plugin is loaded through its hook.py file, which is "hooked" into the core system via the server.py (main) module.
 
 > When constructing your own plugins, you should avoid importing modules from the core code base, as these can change. 
 > There are two exceptions to this rule
@@ -41,7 +41,7 @@ The enable function is what gets hooked into Caldera at boot time. This function
 
 1. **services**: a list of core services that Caldera creates at boot time, which allow you to interact with the core system in a safe manner. 
 
-Core services can be found in the app/services directory.
+Core services can be found in the app/service directory.
 
 ## Writing the code
 
@@ -70,7 +70,7 @@ class AbilityFetcher:
         return web.json_response(dict(abilities=[a.display for a in abilities]))
 ```
 
-Now that our initialize function is filled in, let's add the plugin to the default.yml file and restart Caldera. Once running, in a browser or via cURL, navigate to 127.0.0.1:8888/get/abilities. If all worked, you should get a JSON response back, with all the abilities within Caldera. 
+Now that our enable function is filled in, let's stop Caldera, add `abilities` to the `plugins` list in the `conf/local.yml` file and start Caldera again. Once running, in a browser or via cURL, navigate to 127.0.0.1:8888/get/abilities. If all worked, you should get a JSON response back, with all the abilities within Caldera. 
 
 ## Making it visual
 
@@ -96,7 +96,7 @@ Start by creating a "templates" directory inside your plugin directory (abilitie
 </div>
 ```
 
-Then, back in your hook.py file, let's fill in the address variable and ensure we return the new abilities.html page when a user requests 127.0.0.1/get/abilities. Here is the full hook.py:
+Then, back in your hook.py file, let's fill in the address variable and ensure we return the new abilities.html page when a user requests 127.0.0.1:8888/plugin/abilities/gui. Here is the full hook.py:
 
 ```python
 from aiohttp_jinja2 import template, web
@@ -131,10 +131,19 @@ class AbilityFetcher:
         return(dict(abilities=[a.display for a in abilities]))
 
 ```
-Restart Caldera and navigate to the home page. Be sure to run ```server.py```
-with the ```--fresh``` flag to flush the previous object store database. 
+Restart Caldera and log in. 
 
-You should see a new "abilities" tab at the top, clicking on this should navigate you to the new abilities.html page you created. 
+You should see "abilities" under "Plugins" in the side menu. Click it to open the new abilities.html page you created. A note above the page says that it uses the legacy plugin interface.
+
+For a page of the current web interface, write a Vue component `gui/views/abilities.vue` in the plugin instead of the template. The file has the name of the plugin's directory. Then start the server once with `--build`, because the pages of all plugins are built into the web interface.
+
+## Turning the plugin on and off while Caldera runs
+
+By default, turning a plugin on or off needs a restart. A plugin that can do it while Caldera runs says so in its hook.py file, on one plain line beside its name:
+```python
+live = ('on', 'off', 'reload')
+```
+List only what the plugin can do; `reload` needs the other two. With `on`, the plugin promises that its start does not download, install or run software. Caldera itself takes away the routes and the abilities of a plugin that is turned off. What else the plugin has started, it stops in a function `async def destroy(services)` in hook.py. Caldera calls this function also when the server stops.
 
 ## Adding documentation
 

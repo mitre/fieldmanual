@@ -14,13 +14,13 @@ An agent connects to the server through a *contact*, which is a specific connect
 
 Each contact is defined in an independent Python module and is registered with the contact_svc when the server starts.
 
-There are currently several built-in contacts available: http, tcp, udp, websocket, gist (via Github), and dns. 
+There are currently several built-in contacts available: http, html, tcp, udp, websocket, gist (via Github), slack, ftp, and dns. 
 
 For additional stealth, supporting agents can use communication tunnels to tunnel built-in contacts like HTTP, TCP, and UDP. For more information on C2 communication tunneling, see the [C2 tunneling section](C2-Tunneling.md).
 
 ## Building an agent: HTTP contact
 
-Start by getting a feel for the HTTP endpoint, which are located in the contacts/contact_http.py module.
+Start by getting a feel for the HTTP endpoint, which are located in the app/contacts/contact_http.py module.
 ```
 POST  /beacon 
 ```
@@ -63,7 +63,7 @@ At this point, you are ready to make a POST request with the profile to the /bea
 ```
 profile=$(echo '{"server":"http://127.0.0.1:8888","platform":"darwin","executors":["sh"]}' | base64)
 curl -s -X POST -d $profile localhost:8888/beacon | base64 --decode
-...{"paw": "dcoify", sleep": 59, "watchdog": 0, "instructions": "[...]"}
+...{"paw": "dcoify", "sleep": 59, "watchdog": 0, "instructions": "[...]"}
 ```
 
 If you get a malformed base64 error, that means the operating system you are using is adding an empty space to the 
@@ -81,7 +81,7 @@ profile=$(echo '{"server":"http://127.0.0.1:8888","platform":"darwin","executors
 time you call the /beacon endpoint without this paw, a new agent will be created on the server - so you should ensure
 that future beacons include it.
 
-You can now navigate to the Caldera UI, click into the agents tab and view your new agent. 
+You can now navigate to the **Agents** page in the Caldera UI and view your new agent. 
 
 ### Part #2
 
@@ -94,7 +94,8 @@ Looking at the previous response, you can see each instruction contains:
 * **command**: A base64 encoded command to run
 * **executor**: The executor to run the command under
 * **timeout**: How long to let the command run before timing it out
-* **payload**: A payload file name which must be downloaded before running the command, if applicable
+* **payloads**: A list of payload file names which must be downloaded before running the command
+* **delete_payload**: Whether the agent should delete the payloads after running the command
 * **uploads**: A list of file names that the agent must upload to the C2 server after running the command.
 
 Now, you'll want to revise your agent to loop through all the instructions, executing each command
@@ -119,11 +120,11 @@ endpoint again. This process should repeat forever.
 
 ### Part #3
 
-Inside each instruction, there is an optional *payload* property that contains a filename of a file to download
-before running the instruction. To implement this, add a file download capability to your agent, directing it to
-the /file/download endpoint to retrieve the file:
+Inside each instruction, there is a *payloads* property that contains a list of filenames to download before running the
+instruction. The list can be empty. To implement this, add a file download capability to your agent, directing it to the
+/file/download endpoint to retrieve each file:
 ```
-payload='some_file_name.txt"
+payload='some_file_name.txt'
 curl -X POST -H "file:$payload" http://localhost:8888/file/download > some_file_name.txt
 ```
 
