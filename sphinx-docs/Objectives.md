@@ -23,7 +23,7 @@ Objective objects utilize four attributes, documented below:
 Operation
 
 At the moment, Objectives can be added to Caldera by creating Objective YAML files, such as the one 
-shown below, or through Objectives web UI modal:
+shown below, or on the **Objectives** page of the web interface with **New Objective**. Put the file into the `data/objectives` directory while the server is stopped. Its name has to end with `.yml`:
 
 ```yaml
 id: 7ac9ef07-defa-4d09-87c0-2719868efbb5
@@ -34,9 +34,9 @@ goals:
     operator: '='
     target: host.user.name
     value: 'test'
-``` 
+```
 
-Objectives can be tied to Adversaries either through the Adversaries web UI, or by adding a line similar 
+Objectives can be tied to Adversaries either on the **Adversaries** page, or by adding a line similar 
 to the following to the Adversary's YAML file:
 
 ```yaml
@@ -61,9 +61,9 @@ to infinity (2^20)
     * **`>=`**: Greater Than or Equal to
     * **`in`**: X in Y
     * **`*`**: Wildcard - Matches on existence of `target`, regardless of `value`
-    * **`==`**: Equal to        
+    * **`==`** or **`=`**: Equal to
 
-Goals can be input to Caldera either through the Objectives web UI modal, or through Objective YAML files,
+Goals can be input to Caldera either on the **Objectives** page, or through Objective YAML files,
  where they can be added as list entries under goals. In the example of this below, the Objective 
  references two Goals, one that targets the specific username of `test`, and the other that is satisfied 
  by any two acquired usernames:
@@ -78,4 +78,14 @@ goals:
     operator: '*'
     target: host.user.name
     value: 'N/A'
-``` 
+```
+
+### Limits
+
+An Objective can also limit an Operation, for example when an ability is repeatable. On the **Objectives** page, enter
+the number under "Most steps" or "Most minutes". In a request to `/api/v2/objectives`, the names are `max_steps` and
+`max_minutes`, inside `limits`. When an Operation reaches a limit, it starts no new steps, cleans up and ends, and its
+report says which limit it was.
+
+An Objective that all teams share cannot have limits. This is so for the default Objective and for a file that you
+put into `data/objectives` yourself.

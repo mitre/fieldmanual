@@ -1,7 +1,7 @@
 # The REST API
 
 ```{warning}
-The original REST API has been deprecated. The new REST API v2 documentation can be found in the CORE SYSTEM API section or by scrolling to the bottom of the Caldera navigation menu and selecting "api docs."
+The original REST API has been deprecated. The new REST API v2 documentation is on the server itself: select "api docs" under "Resources" in the navigation menu, or open `/api/docs`.
 ```
 
 ### /api/rest
@@ -92,11 +92,11 @@ Optionally, you can include:
 10) use_learning_parsers (defaults to *0*)
 11) state (defaults to *running*)
 
-To learn more about these options, read the "What is an operation?" documentation section.           
+To learn more about these options, read about [operations](Basic-Usage.md#operations).
 
 ## /file/upload
 
-Files can be uploaded to Caldera by POST'ing a file to the /file/upload endpoint. Uploaded files will be put in the exfil_dir location specified in the default.yml file.
+Files can be uploaded to Caldera by POST'ing a file to the /file/upload endpoint. Uploaded files will be put in the `exfil_dir` location specified in the [configuration file](Server-Configuration.md#configuration-file).
 
 The `X-Request-Id` header has to be `<agent_hostname>-<agent_paw_print>` of an agent that the server knows. Otherwise the server answers with status 400 and does not keep the file.
 
@@ -107,7 +107,7 @@ curl -F 'data=@path/to/file' --header "X-Request-Id:`hostname`-#{paw}" http://lo
 
 ## /file/download
 
-Files can be downloaded from Caldera through the /file/download endpoint. This endpoint requires an HTTP header called "file" with the file name as the value. When a file is requested, Caldera will look inside each of the payload directories listed in the local.yml file until it finds a file matching the name.
+Files can be downloaded from Caldera through the /file/download endpoint. This endpoint requires an HTTP header called "file" with the file name as the value. When a file is requested, Caldera will look inside its own payload directory (`data/payloads`) and those of the enabled plugins until it finds a file matching the name.
 
 Files can also be downloaded indirectly through the [payload block of an ability](Learning-the-terminology.md).
 
