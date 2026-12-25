@@ -19,6 +19,7 @@ from aiohttp import FormData, web
 import server as server_module
 from app.api.rest_api import RestApi
 from app.contacts.contact_http import Contact
+from app.contacts.tunnels.tunnel_ssh import TEMPORARY_HOST_KEY
 from app.objects.c_adversary import Adversary
 from app.objects.c_agent import Agent
 from app.objects.c_objective import Objective
@@ -151,6 +152,12 @@ def test_default_obfuscator_is_the_one_that_core_has():
              for name in re.findall(r'\*([\w-]+)\*', line)]
     assert len(named) >= 2
     assert set(named) == {Operation(name='').obfuscator}
+
+
+def test_temporary_host_key_is_of_the_kind_that_core_makes():
+    named = [kind for text in PAGES.values() for kind in re.findall(r'temporary (\w+) host key', text)]
+    assert named
+    assert {kind.lower() for kind in named} == {TEMPORARY_HOST_KEY.split('-')[0]}
 
 
 def test_default_planner_is_the_one_that_core_has():
