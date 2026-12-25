@@ -3,6 +3,7 @@
 Run from the caldera root, e.g. ``python -m pytest plugins/fieldmanual/tests``.
 """
 import argparse
+import ast
 import inspect
 import json
 import re
@@ -24,6 +25,7 @@ from app.objects.c_objective import Objective
 from app.objects.c_obfuscator import Obfuscator
 from app.objects.c_operation import Operation
 from app.objects.c_planner import Planner
+from app.objects.c_plugin import Plugin
 from app.objects.c_source import Source
 from app.objects.secondclass.c_executor import ExecutorSchema
 from app.objects.secondclass.c_fact import Fact
@@ -472,6 +474,11 @@ def test_start_options_are_those_of_the_server():
     used = {option for text in PAGES.values() for line in re.findall(r'server\.py((?: +[\w./-]+)+)', text) for option in re.findall(r'(?<!\S)--?[\w-]+', line)}
     assert len(used) >= 3
     assert used <= known
+
+
+def test_live_line_names_each_change_that_core_knows():
+    line = re.search(r'^live = (.+)$', PAGES['sphinx-docs/How-to-Build-Plugins.md'], re.M)[1]
+    assert Plugin.read_live(ast.literal_eval(line)) == Plugin.LIVE_ACTIONS
 
 
 def test_build_arguments_are_those_of_the_dockerfile():
