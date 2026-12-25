@@ -4,7 +4,7 @@
 
 Agents are software programs that connect back to Caldera at certain intervals to get instructions. Agents communicate with the Caldera server via a _contact_ method, initially defined at agent install.
 
-Installed agents appear in the UI in the Agents dialog. Agents are identified by their unique _paw_ - or paw print.
+Installed agents appear in the UI on the **Agents** page. Agents are identified by their unique _paw_ - or paw print.
 
 Caldera includes a number of agent programs, each adding unique functionality. A few examples are listed below:
 

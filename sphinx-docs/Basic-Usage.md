@@ -50,7 +50,7 @@ Agents have a number of agent-specific settings. Click the row of the agent to o
 
 The majority of abilities are stored inside the Stockpile plugin (`plugins/stockpile/data/abilities`), along the adversary profiles which use them. Abilities created through the UI will be placed in `data/abilities`.
 
-To add abilities from a file, click **Import** on the **Abilities** page and choose a YAML file with one or more abilities in the form below. If one of them is refused, none is imported, and the page says why.
+To add abilities from a file, click **Import** on the **Abilities** page and choose a YAML file with one or more abilities in the form below. If one of them is refused, for example because its ID exists already, none is imported, and the page says why.
 
 Here is a sample ability:
 ```
@@ -66,17 +66,20 @@ Here is a sample ability:
       sh:
         command: |
           ./wifi.sh scan
-        payload: wifi.sh
+        payloads:
+        - wifi.sh
     linux:
       sh:
         command: |
           ./wifi.sh scan
-        payload: wifi.sh
+        payloads:
+        - wifi.sh
     windows:
       psh:
         command: |
           .\wifi.ps1 -Scan
-        payload: wifi.ps1
+        payloads:
+        - wifi.ps1
 ```
 
 Things to note:
@@ -94,11 +97,10 @@ For each platform, there should be a list of executors. In the default Sandcat d
 
 Each platform block consists of a:
 * command (required, unless a plugin makes the command from `language` and `code`, see [Dynamically-Compiled Payloads](Dynamically-Compiled-Payloads.md))
-* payload (optional)
+* payloads (optional)
 * uploads (optional)
 * cleanup (optional)
 * parsers (optional)
-* requirements (optional)
 * timeout (optional)
 
 **Command**: A command can be 1-line or many and should contain the code you would like the ability to execute. Newlines in the command will be deleted before execution. The command can (optionally) contain variables, which are identified as `#{variable}`.
@@ -117,7 +119,7 @@ The following global variables are defined within Caldera:
 * `#{payload}` and `#{payload:<uuid>}` are used primarily in cleanup commands to denote a payload file downloaded by an agent.
 * `#{app.*}` are configuration items found in your main Caldera configuration (e.g., `conf/default.yml`) with a prefix of `app.`. Variables starting with `app.` that are not found in the Caldera configuration are not treated as global variables and can be subject to fact substitution.
 
-**Payload**: A comma-separated list of files which the ability requires in order to run. In the windows executor above, the payload is wifi.ps1. This means, before the ability is used, the agent will download wifi.ps1 from Caldera. If a file with this name is there already, the Sandcat agent uses that one, and a terminal agent (Manx) replaces it. After the command, the agent deletes the file, unless the ability has `delete_payload: false`. You can store any type of file in the payload directories of any plugin.
+**Payloads**: A list of files which the ability requires in order to run. In the windows executor above, the payload is wifi.ps1. This means, before the ability is used, the agent will download wifi.ps1 from Caldera. If a file with this name is there already, the Sandcat agent uses that one, and a terminal agent (Manx) replaces it. After the command, the agent deletes the file, unless the ability has `delete_payload: false`. You can store any type of file in the payload directories of any plugin.
 
 > Did you know that you can assign functions to execute on the server when specific payloads are requested for download? An example of this is the sandcat.go file. Check the plugins/sandcat/hook.py file to see how special payloads can be handled.
 
@@ -125,7 +127,7 @@ Payloads can be stored as regular files or you can xor (encode) them so the anti
 
 > The payload_encoder.py file has a docstring which explains how to use the utility.
 
-Payloads also can be ran through a packer to obfuscate them further from detection on a host machine.  To do this you would put the packer module name in front of the filename followed by a colon ':'.  This non-filename character will be passed in the agent's call to the download endpoint, and the file will be packed before sending it back to the agent. UPX is currently the only supported packer, but adding addition packers is a simple task.
+Payloads also can be ran through a packer to obfuscate them further from detection on a host machine.  To do this you would put the packer module name in front of the filename followed by a colon ':'.  This non-filename character will be passed in the agent's call to the download endpoint, and the file will be packed before sending it back to the agent. The Stockpile plugin has the packers `upx` and `gohide` (for programs written in Go), but adding additional packers is a simple task.
 
 > An example for setting up for a packer to be used would be editing the filename in the payload section of an ability file: - upx:Akagi64.exe
 
@@ -164,7 +166,7 @@ Cleanup is not needed for abilities, like above, which download files through th
 
 Abilities can also make use of two Caldera REST API endpoints, file upload and download.
 
-**Requirements**: Required relationships of facts that need to be established before this ability can be used. See [Requirements](Requirements.md) for more information.
+**Requirements**: Required relationships of facts that need to be established before this ability can be used. They are not part of a platform block, but placed at the top level. See [Requirements](Requirements.md) for more information.
 
 **Timeout**: How many seconds to allow the command to run.
 
@@ -218,7 +220,7 @@ To start an operation, click **New Operation** on the **Operations** page. It ha
 
 * **Group**: Which collection of agents would you like to run against
 * **Adversary**: Which adversary profile would you like to run
-* **Objective**: What the operation is to find, and its limits. See [Objectives](Objectives.md).
+* **Objective**: What the operation is to find, and its limits. The window shows the objective of the chosen adversary; to change it, use the **Adversaries** page. See [Objectives](Objectives.md).
 * **Auto Close**: Automatically close the operation when there is nothing left to do. Alternatively, keep the operation forever.
 * **Run State**: Run the operation immediately or start in a paused state
 * **Autonomous**: Run autonomously or manually. Manual mode will ask the operator to approve or discard each command.
@@ -226,7 +228,7 @@ To start an operation, click **New Operation** on the **Operations** page. It ha
 * **Fact Source**: You can attach a source of facts to an operation. This means the operation will start with "pre-knowledge" of the facts, which it can use to fill in variables inside the abilities.
 * **Obfuscators**: Select an obfuscator to encode each command with, before they are sent to the agents.
 * **Jitter**: Agents normally check in with Caldera every 60 seconds. Once they realize they are part of an active operation, agents will start checking in according to the jitter time, which is by default 2/8. This fraction tells the agents that they should pause between 2 and 8 seconds (picked at random each time an agent checks in) before using the next ability. 
-* **Visibility**: How visible should the operation be to the defense. Defaults to 50, as for each ability. An ability that an [adjustment](#fact-source-adjustments) puts above the visibility of the operation will be skipped. The window does not show this option; only a request to the REST API can set it.
+* **Visibility**: How visible should the operation be to the defense. An operation from the web interface starts with 51, and one from a request that does not name it with 50. Each ability starts with 50. An ability that an [adjustment](#fact-source-adjustments) puts above the visibility of the operation will be skipped. The window does not show this option; only a request to the REST API can set another value.
 
 After starting an operation, users can export the operation report by clicking **Download Report** on the **Operations** page. For more information on the operation report format, see the [Operation Result](Operation-Results.md) section.
 
@@ -336,9 +338,9 @@ Fact source adjustments allow for dynamic adjustment specific ability's `visibil
           offset: 3
 ```
 
-In this example, if in the process of executing an operation, a `host.installed.av` fact was found with either the value `symantec` or `mcafee`, ability `1b4fb81c-8090-426c-93ab-0a633e7a16a7` (Sniff network traffic) would have its visibility score raised from 50 to 53. That is above the default visibility of an operation, 50, so the ability gets the status `HIGH_VIZ` and is not run.  This framework allows dynamic adjustments to expected ability visibility based on captured facts (in this example the presence of anti-virus software on the target) which may impact our desire to run the ability, as it might be more easily detected in this environment.
+In this example, if in the process of executing an operation, a `host.installed.av` fact was found with either the value `symantec` or `mcafee`, ability `1b4fb81c-8090-426c-93ab-0a633e7a16a7` (Sniff network traffic) would have its visibility score raised from 50 to 53. That is above the visibility that an [operation](#operations) starts with, so the ability gets the status `HIGH_VIZ` and is not run.  This framework allows dynamic adjustments to expected ability visibility based on captured facts (in this example the presence of anti-virus software on the target) which may impact our desire to run the ability, as it might be more easily detected in this environment.
 
-When the "Sniff network traffic" ability is run, its visibility is *only* adjusted if, at the time of execution, the fact source has a `host.installed.av` fact with either the value `symantec` or `mcafee`.  If one or both of these facts are present, "Sniff network traffic" will have `3` (the value of its `offset`) added to its visibility score for each of them.  This visibility adjustment is recorded in the operation report.
+When the "Sniff network traffic" ability is run, its visibility is *only* adjusted if, at the time of execution, the fact source has a `host.installed.av` fact with either the value `symantec` or `mcafee`.  If one or both of these facts are present, "Sniff network traffic" will have `3` (the value of its `offset`) added to its visibility score for each of them.  The operation report lists an ability that was not run for this reason under `skipped_abilities`.
 
 The web interface does not show adjustments. Add or change them in the fact source's `.yml` file, or with a request to `/api/v2/sources` of the REST API.
 
@@ -382,7 +384,7 @@ Red users can also turn plugins on and off in the web interface, without editing
 * **Turn off at next start** is for a plugin that cannot be stopped while the server runs.
 * **Reload** stops a plugin and starts it again.
 
-The start of some plugins may install software. If such a plugin is off, it can only be turned on at the server: stop Caldera, add the plugin to the `plugins` list in the configuration file, and start Caldera again. With `plugins.live.enabled: false` in the configuration file, each change waits for the next start.
+The start of some plugins may install software. If such a plugin is off, it can only be turned on at the server: stop Caldera, add the plugin to the `plugins` list in the configuration file, and start Caldera again. With `plugins.live.enabled: false` in the configuration file, this holds for every plugin that is off, and turning a plugin off waits for the next start.
 
 ### Inside a plugin
 

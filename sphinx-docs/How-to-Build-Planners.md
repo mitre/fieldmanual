@@ -1,6 +1,6 @@
 # How to Build Planners
 
-For any desired planner decision logic not encapsulated in the default _batch_ planner (or any other existing planner), Caldera requires that a new planner be implemented to encode such decision logic.
+For any desired planner decision logic not encapsulated in the default _atomic_ planner (or any other existing planner), Caldera requires that a new planner be implemented to encode such decision logic.
 
 ## Buckets
 
@@ -121,7 +121,7 @@ Lets look at each of the bucket methods in detail:
 
 **_Additional Notes on Privileged Persistence Planner_**
 
-- You may have noticed that the _privileged_persistence_ planner is only notionally more sophisticated than running certain default adversary profiles. This is correct. If you can find or create an adversary profile whose ability enumeration (i.e. order) can carry out your desired operational progression between abilities and can be executed in batch (by the default _batch_ planner) or in a sequentially atomic order (by _atomic_ planner), it is advised to go that route. However, any decision logic above those simple planners will have to be implemented in a new planner.
+- You may have noticed that the _privileged_persistence_ planner is only notionally more sophisticated than running certain default adversary profiles. This is correct. If you can find or create an adversary profile whose ability enumeration (i.e. order) can carry out your desired operational progression between abilities and can be executed in batch (by the _batch_ planner) or in a sequentially atomic order (by the default _atomic_ planner), it is advised to go that route. However, any decision logic above those simple planners will have to be implemented in a new planner.
 - The _privileged persistence_ planner did not have explicit logic to handle multiple agents. We just assumed the planner buckets would only have to handle a single active agent given the available ability links returned from the planning service. 
 
 ### Creating the Planner Object
@@ -143,7 +143,7 @@ ignore_enforcement_modules: []
 
 This will create a planner in Caldera which will call the module we've created at `plugins.stockpile.app.privileged_persistence`.
 
-*NOTE: For planners intended to be used with profiles containing repeatable abilities, `allow_repeatable_abilities: True` must be added to the planner YAML file. Otherwise, Caldera will default the value to `False` and assume the planner does not support repeatable abilities.* 
+*NOTE: For planners intended to be used with profiles containing repeatable abilities, add `allow_repeatable_abilities: True` to the planner YAML file. It tells the users of the planner; Caldera does not check it when an operation starts.* 
 
 *NOTE: For planners intended to be used with profiles containing step objects, `supports_steps: True` must be added to the planner YAML file (see [Profiles with Step Values](#profiles-with-step-values)).*
 

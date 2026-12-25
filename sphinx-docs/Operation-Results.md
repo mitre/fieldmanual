@@ -10,7 +10,7 @@ After an operation runs, you can export the results in two different `JSON` form
 
 The operation report JSON consists of a single dictionary with the following keys and values:
 - `name`: String representing the name of the operation
-- `host_group`: JSON list of dictionary objects containing information about an agent in the operation. 
+- `host_group`: JSON list of dictionary objects containing information about an agent in the operation. The commands in its `links` are base64 encoded.
 - `start`: String representing the operation start time in YYYY-MM-DDTHH:MM:SSZ format.
 - `steps`: nested JSON dict that maps agent paw strings to an inner dict which maps the string key `steps` to a list of dict objects. Each innermost dict contains information about a step that the agent took during the operation:
     - `link_id`: String representing the UUID of the executed link.
@@ -338,8 +338,8 @@ Below is an example operation report JSON. It does not show every field of the l
           "agent_reported_time": "2022-05-11T18:42:02Z",
           "cleanup": 0,
           "collect": "2022-05-11T18:42:02Z",
-          "command": "> $HOME/.bash_history && unset HISTFILE",
-          "plaintext_command": "> $HOME/.bash_history && unset HISTFILE",
+          "command": "PiAkSE9NRS8uYmFzaF9oaXN0b3J5ICYmIHVuc2V0IEhJU1RGSUxF",
+          "plaintext_command": "PiAkSE9NRS8uYmFzaF9oaXN0b3J5ICYmIHVuc2V0IEhJU1RGSUxF",
           "deadman": false,
           "decide": "2022-05-11T18:42:02Z",
           "executor": {
