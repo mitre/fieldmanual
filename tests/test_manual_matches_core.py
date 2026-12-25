@@ -443,6 +443,14 @@ def test_commands_name_no_release():
     assert set(releases) == {'x.x.x'}
 
 
+def test_no_command_installs_packages_for_the_whole_system():
+    """With sudo the packages do not go into the virtual environment that the page recommends."""
+    commands = [(page, line.strip()) for page, text in PAGES.items() for block in BLOCK.findall(text) for line in block.splitlines()
+                if re.search(r'\bpip3? install\b', line)]
+    assert len(commands) >= 3
+    assert [command for command in commands if 'sudo' in command[1]] == []
+
+
 # a name in bold beside a word that says it is something to click, choose or open
 CONTROL = re.compile(r'\b(?:click(?:ing)?|press|choos(?:e|ing)|select|open|under|with) (?:the )?\*\*([^*]+?):?\*\*(?! *:)'
                      r'|\*\*([^*]+?)\*\* (?:page|button|window|menu|adds?|removes?|works?|writes|reads|sends)\b', re.I)

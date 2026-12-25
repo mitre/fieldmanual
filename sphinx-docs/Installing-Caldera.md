@@ -52,7 +52,7 @@ cd caldera
 Next, install the pip requirements. We recommend a Python virtual environment for them (`python3 -m venv .calderavenv`, then `source .calderavenv/bin/activate`):
 
 ```sh
-sudo pip3 install -r requirements.txt
+pip3 install -r requirements.txt
 ```
 
 Finally, start the server (optionally with startup [flags](Server-Configuration.md#startup-parameters) for additional logging):
