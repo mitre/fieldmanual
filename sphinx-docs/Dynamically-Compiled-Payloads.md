@@ -8,10 +8,11 @@ Details for the available languages are below:
 
 - `csharp`: Compile C# executable using Mono
 - `cpp_windows_x64`: Compile 64-bit Windows C++ executable using MXE/MinGW-w64
-- `cpp_windows_x86`: Compile 64-bit Windows C++ executable using MXE/MinGW-w64
+- `cpp_windows_x86`: Compile 32-bit Windows C++ executable using MXE/MinGW-w64
 - `c_windows_x64`: Compile 64-bit Windows C executable using MXE/MinGW-w64
-- `c_windows_x86`: Compile 64-bit Windows C executable using MXE/MinGW-w64
+- `c_windows_x86`: Compile 32-bit Windows C executable using MXE/MinGW-w64
 - `go_windows`: Build Golang executable for Windows
+- `go_linux`: Build Golang executable for Linux
 
 The `build_target` and the names of DLL files and Go modules have to be plain file names: they have only letters, digits and `.`, `_`, `-`, `+` or `@`, and begin with a letter, a digit, `_` or one dot. An ability with another name is not built, and the server log shows the name.
 

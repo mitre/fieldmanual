@@ -3,9 +3,9 @@
 Here you'll get a run-down of all open-source plugins, all of which can be found in the plugins/ directory as separate 
 GIT repositories. 
 
-To enable a plugin, add it to the `default.yml` file in the `conf/` directory. Make sure your server is stopped when editing the `default.yml` file.
+To enable a plugin, add it to the `plugins` list of the [configuration file](Server-Configuration.md#configuration-file), `conf/local.yml`. Make sure your server is stopped when editing this file.
 
-Plugins can also be enabled through the GUI. Go to *Advanced -> Configuration* and then click on the 'enable' button for the plugin you would like to enable.
+Red users can also turn many plugins on and off in the web interface while the server runs, see [Turning plugins on and off](Basic-Usage.md#turning-plugins-on-and-off).
 
 ## Sandcat
 
@@ -21,7 +21,7 @@ For more details, see the [Sandcat plugin documentation](plugins/sandcat/Sandcat
 
 To deploy Sandcat, use one of the built-in delivery commands which allows you to run the agent on any operating system. 
 Each of these commands downloads the compiled Sandcat executable from Caldera and runs it immediately. Find
-the commands on the Sandcat plugin tab.
+the commands on the **Agents** page: click **Deploy an agent** and choose Sandcat.
 
 Once the agent is running, it should show log messages when it beacons into Caldera.
 
@@ -34,7 +34,7 @@ hash (MD5) and a random name that blends into the operating system. This will he
 When deploying a Sandcat agent, there are optional parameters you can use when you start the executable:
 
 * **Server**: This is the location of Caldera. The agent must have connectivity to this host/port. 
-* **Group**: This is the group name that you would like the agent to join when it starts. The group does not have to exist. A default group of my_group will be used if none is passed in.
+* **Group**: This is the group name that you would like the agent to join when it starts. The group does not have to exist. The default group `red` will be used if none is passed in.
 * **v**: Use `-v` to see verbose output from sandcat.  Otherwise, sandcat will run silently.
 
 ### Extensions
@@ -134,7 +134,7 @@ These agents are created inside the `conf/agents.yml` file. They can be edited a
     - psh
 ```
 
-After you load the mock plugin and restart Caldera, all simulated agents will appear as normal agents in the Chain plugin GUI and can be used in any operation.
+After you load the mock plugin and restart Caldera, all simulated agents will appear as normal agents on the **Agents** page and can be used in any operation.
 
 ## Manx
 
@@ -145,7 +145,7 @@ The [README of the plugin](https://github.com/mitre/manx#the-ready-made-programs
 When this plugin is loaded, you'll get access to a new GUI page which allows you to drop reverse-shells on target hosts 
 and interact manually with the hosts. 
 
-You can use the terminal emulator on the Terminal GUI page to interact with your sessions. 
+You can use the terminal emulator on the page of the Manx plugin to interact with your sessions. 
 
 ## Stockpile
 
@@ -267,15 +267,15 @@ Prerequisites:
 * The `app.contact.http` option in Caldera's configuration includes `http://`
 * A fact source that includes a `app.api_key.red` fact with a value equal to the `api_key_red` option in Caldera's configuration
 
-Within the `build-capabilities` tactic there is an ability called `Load Metasploit Abilities`. Run this ability with an agent and fact source as described above, which will add a new ability for each Metasploit exploit. These abilities can then be found under the `metasploit` tactic. Note that this process may take 15 minutes.
+Within the `resource-development` tactic there is an ability called `Load Metasploit Abilities`. Run this ability with an agent and fact source as described above, which will add a new ability for each Metasploit exploit. These abilities can then be found under the `metasploit` tactic. Note that this process may take 15 minutes.
 
 If the exploit has options you want to use, you'll need to customize the ability's `command` field. Start an operation in `manual` mode, and modify the `command` field before adding the potential link to the operation. For example, to set `RHOSTS` for the exploit, modify `command` to include `set RHOSTS <MY_RHOSTS_VALUE>;` between `use <EXPLOIT_NAME>;` and `run`.
 
-Alternatively, you can set options by adding a fact for each option with the `msf.` prefix. For example, to set `RHOST`, add a fact called `msf.RHOST`. Then in the ability's `command` field add `set RHOSTS \#{msf.RHOSTS};` between `use <EXPLOIT_NAME>;` and `run`.
+Alternatively, you can set options by adding a fact for each option with the `msf.` prefix. For example, to set `RHOSTS`, add a fact called `msf.RHOSTS`. Then in the ability's `command` field add `set RHOSTS #{msf.RHOSTS};` between `use <EXPLOIT_NAME>;` and `run`.
 
 ## Builder
 
-The Builder plugin enables Caldera to dynamically compile code segments into payloads that can be executed as abilities by implants. Currently, only C# is supported. 
+The Builder plugin enables Caldera to dynamically compile code segments into payloads that can be executed as abilities by implants. It supports C#, C, C++ and Go.
 
 See [Dynamically-Compiled Payloads](Dynamically-Compiled-Payloads.md) for examples on how to create abilities that leverage these payloads.
 

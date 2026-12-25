@@ -12,26 +12,25 @@ The following steps will walk through logging in, deploying an agent, selecting 
 
 1) Log in as a red user. By default, a "red" user is created with a password shown on screen at the first server start (or found in `conf/default.yml` if using insecure settings).
 1) Deploy an agent
-   - Navigate to the Agents page and click the "Click here to deploy an agent"
+   - Navigate to the **Agents** page and click **Deploy an agent**
    - Choose the Sandcat agent and platform (victim operating system)
    - Check that the value for `app.contact.http` matches the host and port the Caldera server is listening on
    - Run the generated command on the victim machine. Note that some abilities will require elevated privileges, which would require the agent to be deployed in an elevated shell.
    - Ensure that a new agent appears in the table on the Agents page
 1) Choose an adversary profile
-   - Navigate to the Adversaries page
-   - Select an adversary from the dropdown and review abilities. The "Discovery" and "Hunter" adversaries from the Stockpile plugin are good starting profiles.
+   - Navigate to the **Adversaries** page
+   - Select an adversary from the dropdown and review abilities. The "Discovery" and "Thief" adversaries from the Stockpile plugin are good starting profiles.
 1) Run an operation
-   - Navigate to the Operations page and add an operation by toggling the View/Add switch
+   - Navigate to the **Operations** page and click **New Operation**
    - Type in a name for the operation
-   - Under the basic options, select a group that contains the recently deployed agent ("red" by default)
-   - Under the basic options, select the adversary profile chosen in the last step
-   - Click the start button to begin the operation
+   - Select a group that contains the recently deployed agent ("red" by default)
+   - Select the adversary profile chosen in the last step
+   - Click **Start** to begin the operation
 1) Review the operation
-   - While the operation is running, abilities will be executed on the deployed agent. Click the stars next to run abilities to view the output.
+   - While the operation is running, abilities will be executed on the deployed agent. Click **View Output** beside a command to view its output.
 1) Export operation results
-   - Once the operation finishes, users can export operation reports in JSON format by clicking the "Download report"
-   button in the operation GUI modal. Users can also export operation event logs in JSON format by clicking the "Download event logs"
-   button in the operations modal. The event logs will also be automatically written to disk when the operation finishes.
+   - Once the operation finishes, users can export its results by clicking **Download Report** on the **Operations** page and choosing one of
+   the operation report (**Full Report**) and the operation event logs (**Event Logs**), both in JSON format, and **CSV**. The event logs will also be automatically written to disk when the operation finishes.
    For more information on the various export formats and automatic/manual event log generation, see the [Operation Result page](Operation-Results.md).
 
 Next steps may include:
@@ -49,32 +48,31 @@ The following steps will walk through logging in to Caldera blue, deploying a bl
 
 1) Log in as a blue user. By default, a "blue" user is created with a password shown on screen at the first server start (or found in `conf/default.yml` if using insecure settings).
 1) Deploy a blue agent
-   - Navigate to the Agents page and click the "Click here to deploy an agent"
+   - Navigate to the **Agents** page and click **Deploy an agent**
    - Choose the Sandcat agent and platform (victim operating system)
    - Check that the value for `app.contact.http` matches the host and port the Caldera server is listening on
    - Run the generated command on the victim machine. The blue agent should be deployed with elevated privileges in most cases.
    - Ensure that a new blue agent appears in the table on the Agents page
 1) Choose a defender profile
-   - Navigate to the Defenders page
+   - Navigate to the **Adversaries** page. For a blue user it lists the defenders.
    - Select a defender from the dropdown and review abilities. The "Incident responder" defender is a good starting profile.
 1) Choose a fact source. Defender profiles utilize fact sources to determine good vs. bad on a given host.
-   - Navigate to the Sources page
-   - Select a fact source and review facts. Consider adding facts to match the environment (for example, add a fact with the `remote.port.unauthorized` name and a value of `8000` to detect services running on port 8000)
-   - Save the source if any changes were made
+   - Navigate to the **Fact Sources** page
+   - Select a fact source and review facts. Consider adding facts to match the environment (for example, add a fact with the `remote.port.unauthorized` name, a value of `8000` and a score of 1 to detect services running on port 8000)
+   - Save each row that you add or change with the disk button at its end
 1) Run an operation
-   - Navigate to the Operations page and add an operation by toggling the View/Add switch
+   - Navigate to the **Operations** page and click **New Operation**
    - Type in a name for the operation
-   - Under the basic options, select a group that contains the recently deployed agent ("blue" by default)
-   - Under the basic options, select the defender profile chosen previously
-   - Under the autonomous menu, select the fact source chosen previously
-   - Click the start button to begin the operation
+   - Select a group that contains the recently deployed agent ("blue" by default)
+   - Select the defender profile chosen previously
+   - Select the fact source chosen previously
+   - Click **Start** to begin the operation
 1) Review the operation
-   - While the operation is running, abilities will be executed on the deployed agent. Click the stars next to run abilities to view the output.
+   - While the operation is running, abilities will be executed on the deployed agent. Click **View Output** beside a command to view its output.
    - Consider manually running commands (or [using an automated adversary](#autonomous-red-team-engagements)) which will trigger incident response actions (such as starting a service on an unauthorized port)
 1) Export operation results
-   - Once the operation finishes, users can export operation reports in JSON format by clicking the "Download report"
-   button in the operation GUI modal. Users can also export operation event logs in JSON format by clicking the "Download event logs"
-   button in the operations modal. The event logs will also be automatically written to disk when the operation finishes.
+   - Once the operation finishes, users can export its results by clicking **Download Report** on the **Operations** page and choosing one of
+   the operation report (**Full Report**) and the operation event logs (**Event Logs**), both in JSON format, and **CSV**. The event logs will also be automatically written to disk when the operation finishes.
    For more information on the various export formats and automatic/manual event log generation, see the [Operation Result page](Operation-Results.md).
    
 
@@ -86,14 +84,14 @@ The following steps will walk through logging in, deploying a Manx agent, and ru
 
 1) Log in as a red user
 1) Deploy a Manx agent
-   - Navigate to the Agents page and click the "Click here to deploy an agent"
+   - Navigate to the **Agents** page and click **Deploy an agent**
    - Choose the Manx agent and platform (victim operating system)
    - Check that the values for `app.contact.http`, `app.contact.tcp`, and `app.contact.udp` match the host and ports the Caldera server is listening on
    - Run the generated command on the victim machine
    - Ensure that a new agent appears in the table on the Agents page
-1) Deploy a Manx agent
+1) Run commands
    - Navigate to the Manx plugin
-   - Select the deployed agent in the session dropdown 
+   - Select the deployed agent under "Select a session"
    - Run manual commands in the terminal window
 
 ## Research on artificial intelligence
@@ -104,6 +102,6 @@ To use the mock plugin:
 
 1) With the server stopped, enable the mock plugin. Restart the server.
 1) Log in as a red user
-1) In the Agents modal, review the simulated agents that have been spun up
+1) On the **Agents** page, review the simulated agents that have been spun up
 1) Run an operation using any adversary against your simulated agents. Note how the operation runs non-deterministically.
 1) Adjust the decision logic in a planner, such as the `batch.py` planner in the Stockpile plugin, to test out different theories

@@ -146,7 +146,7 @@ the chaining will occur automatically without additional user interaction.
 Manual example - run peer proxy receivers, but manually connect to another agent's pipe to communicate with the
 C2:
 ```
-C:\Users\Public\sandcat.exe -server \\WORKSTATION1\pipe\agentpipe -listenP2P
+C:\Users\Public\sandcat.exe -server \\WORKSTATION1\pipe\agentpipe -c2 SmbPipe -listenP2P
 ```
 
 ## Peer-To-Peer Interfaces
@@ -174,7 +174,7 @@ within the `proxy` gocat package. Each implementation requires the following:
 
 ### HTTP proxy
 
-The Sandcat agent currently supports one peer-to-peer proxy: a basic HTTP proxy. Agents that want to use the HTTP
+Besides SMB pipes (see above), the Sandcat agent supports a basic HTTP proxy. Agents that want to use the HTTP
 peer-to-peer proxy can connect to the C2 server via an HTTP proxy running on another agent. Agent A can start an
 HTTP proxy receiver (essentially a proxy listener) and forward any requests/responses. Because the nature of an
 HTTP proxy receiver implies that the running agent will send HTTP requests upstream, an agent must be using the HTTP

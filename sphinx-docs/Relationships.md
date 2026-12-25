@@ -50,6 +50,6 @@ Note that the `edge` and the `target` are optional. You can create a `source` as
 
 
 ## Creating Relationships using Caldera Server
-Relationships can also be created in the Caldera Server GUI. Use the left sidebar to navigate to "fact sources." Then, click "relationships" followed by "new relationship." You can fill in  values for the `edge`, `source`, and `target` to be used in future operations. Then click "Save" to finish!
+Relationships can also be created in the Caldera Server GUI. Navigate to the **Fact Sources** page and select a source. Then click **Add Relationship** and fill in the `edge`, `source`, and `target` to be used in future operations. The disk button at the end of the row saves the relationship.
 
 ![fact relationships](img/fact_relationships.png)

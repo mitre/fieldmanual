@@ -36,8 +36,7 @@ Most of Caldera's lateral movement and execution abilities found in Stockpile ha
 that must be satisfied. This information may be passed to the operation in two ways:
 1. The fact and relationship information may be added to an operation's source. A new source can be created or this
 information can be added to an already existing source as long as that source is used by the operation. When configuring
-an operation, open the "**AUTONOMOUS**" drop down section and select "Use [insert source name] facts" to indicate to the 
-operation that it should take in fact and relationship information from the selected source.
+an operation, select this source under "Fact Source", so that the operation takes in its fact and relationship information.
 2. The fact and relationship information can be discovered by an operation. This requires additional abilities to be run
 prior to the lateral movement and execution abilities to collect the necessary fact and relationship information 
 necessary to satisfy the ability requirements.
@@ -63,9 +62,9 @@ See ATT&CK's [Execution](https://attack.mitre.org/tactics/TA0002/) tactic page f
 
 ### Displaying Lateral Movement in Debrief
 Using the adversary profile in this guide and Caldera's Debrief plugin, you can view the path an adversary took through 
-the network via lateral movement attempts. In the Debrief modal, select the operation where lateral movement was 
-attempted then select the Attack Path view from the upper right hand corner of graph views. This graph displays the 
-originating C2 server and agent nodes connected by the execution command linking the originating agent to the newly
+the network via lateral movement attempts. On the page of the Debrief plugin, select the operation where lateral movement was 
+attempted. Its network view shows the hosts, and replays the steps one after the other. The Attack Path graph is a section
+of the PDF report: click **Download PDF Report**. This graph displays the originating C2 server and agent nodes connected by the execution command linking the originating agent to the newly
 spawned agent.
 
 In the example attack path graph below, the Service Creation Lateral Movement adversary profile was run on the `win10` 
@@ -87,15 +86,13 @@ adversary profile. This section will assume successful setup from the previous s
 a Sandcat agent has been spawned with administrative privileges to the remote target host. The full ability files used 
 in this adversary profile are included at the end of this guide.
 
-1. Go to `navigate` pane > `Advanced` > `sources`. This should open a new sources modal in the web GUI.
-2. Click the toggle to create a new source. Enter "SC Source" as the source name. Then enter `remote.host.fqdn` as the 
-fact name and the FQDN of the target host you are looking to move laterally to as the fact value. Click `Save` once 
-source configuration has been completed.
-3. Go to `navigate` pane > `Campaigns` > `operations`. Click the toggle to create a new operation. Under 
-`BASIC OPTIONS` select the group with the relevant agent and the Service Creation Lateral Movement profile. Under 
-`AUTONOMOUS`, select `Use SC Source facts`. If the source created from the previous step is not available in the 
-drop down, try refreshing the page. 
-4. Once operation configurations have been completed, click `Start` to start the operation.
+1. Go to the **Fact Sources** page and click **New Source**. Enter "SC Source" as the source name and click **Save**.
+2. Click **Add Fact**. Enter `remote.host.fqdn` as the fact trait, the FQDN of the target host you are looking to move
+laterally to as the fact value, and 1 as the score: a fact with score 0 is not used. Save the row with the disk button at
+its end.
+3. Go to the **Operations** page and click **New Operation**. Select the group with the relevant agent, the Service Creation
+Lateral Movement profile, and "SC Source" as the fact source.
+4. Once operation configurations have been completed, click **Start** to start the operation.
 5. Check the agents list for a new agent on the target host.
 
 ### Ability Files Used

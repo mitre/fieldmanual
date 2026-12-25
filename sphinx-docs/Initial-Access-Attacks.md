@@ -8,19 +8,18 @@ to fire off an initial access attack, as well as how to build your own.
 Start by deploying an agent locally. This agent will be your "assistant". It will execute any attack you feed it. You
 could alternatively deploy the agent remotely, which will help mask where your initial access attacks are originating.
 
-From the Access plugin, select your agent and either the initial access tactic or any pre-ATT&CK tactic. This will
-filter the abilities. Select any ability within your chosen tactic.
+On the page of the Access plugin, select your agent and click **Run an Ability**. Choose the reconnaissance,
+resource-development or initial-access tactic, a technique, and an ability.
 
-Once selected, a pop-up box will show you details about the ability. You'll need to fill in values for any properties
-your selected ability requires. Click OK when done. 
+The window then shows you details about the ability. You'll need to fill in values for any facts your selected ability
+requires.
 
-Finally, click to run the ability against your selected agent. The ability will be in one of 3 states: IN-PROGRESS, 
-SUCCESS or FAILED. If it is in either of the latter two states, you can view the logs from the executed ability by
-clicking on the star.
+Finally, click **Execute** to run the ability with your selected agent. The ability will be in one of 3 states: in progress,
+success or failed. In either of the latter two states, you can view the output by clicking **Output**.
 
 ## Write an initial access ability
 
-You can easily add new initial access or pre-ATT&CK abilities yourself.
+You can easily add new initial access, reconnaissance or resource development abilities yourself.
 
 ### Create a binary
 
@@ -49,10 +48,10 @@ the scanner.sh binary:
 - id: 567eaaba-94cc-4a27-83f8-768e5638f4e1
   name: NMAP scan
   description: Scan an external host for open ports and services
-  tactic: technical-information-gathering
+  tactic: reconnaissance
   technique:
-    name: Conduct active scanning
-    attack_id: T1254
+    name: Active Scanning
+    attack_id: T1595
   platforms:
     darwin,linux:
       sh:
