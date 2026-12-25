@@ -383,7 +383,8 @@ def test_commands_name_no_release():
 
 
 # a name in bold beside a word that says it is something to click, choose or open
-CONTROL = re.compile(r'\b(?:click(?:ing)?|press|choos(?:e|ing)|select|open|under|with) (?:the )?\*\*([^*]+?):?\*\*(?! *:)|\*\*([^*]+?)\*\* (?:page|button|window|menu|adds?|removes?|works?|writes|reads|sends)\b', re.I)
+CONTROL = re.compile(r'\b(?:click(?:ing)?|press|choos(?:e|ing)|select|open|under|with) (?:the )?\*\*([^*]+?):?\*\*(?! *:)'
+                     r'|\*\*([^*]+?)\*\* (?:page|button|window|menu|adds?|removes?|works?|writes|reads|sends)\b', re.I)
 
 
 def test_names_of_buttons_and_pages_are_those_of_the_web_interface():

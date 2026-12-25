@@ -29,8 +29,8 @@ The following steps will walk through logging in, deploying an agent, selecting 
 1) Review the operation
    - While the operation is running, abilities will be executed on the deployed agent. Click **View Output** beside a command to view its output.
 1) Export operation results
-   - Once the operation finishes, users can export its results by clicking **Download Report** on the **Operations** page and choosing one of
-   the operation report (**Full Report**) and the operation event logs (**Event Logs**), both in JSON format, and **CSV**. The event logs will also be automatically written to disk when the operation finishes.
+   - Once the operation finishes, users can export its results by clicking **Download Report** on the **Operations** page and choosing
+   the operation report (**Full Report**), the operation event logs (**Event Logs**), both in JSON format, or **CSV**. The event logs will also be automatically written to disk when the operation finishes.
    For more information on the various export formats and automatic/manual event log generation, see the [Operation Result page](Operation-Results.md).
 
 Next steps may include:
@@ -71,8 +71,8 @@ The following steps will walk through logging in to Caldera blue, deploying a bl
    - While the operation is running, abilities will be executed on the deployed agent. Click **View Output** beside a command to view its output.
    - Consider manually running commands (or [using an automated adversary](#autonomous-red-team-engagements)) which will trigger incident response actions (such as starting a service on an unauthorized port)
 1) Export operation results
-   - Once the operation finishes, users can export its results by clicking **Download Report** on the **Operations** page and choosing one of
-   the operation report (**Full Report**) and the operation event logs (**Event Logs**), both in JSON format, and **CSV**. The event logs will also be automatically written to disk when the operation finishes.
+   - Once the operation finishes, users can export its results by clicking **Download Report** on the **Operations** page and choosing
+   the operation report (**Full Report**), the operation event logs (**Event Logs**), both in JSON format, or **CSV**. The event logs will also be automatically written to disk when the operation finishes.
    For more information on the various export formats and automatic/manual event log generation, see the [Operation Result page](Operation-Results.md).
    
 
