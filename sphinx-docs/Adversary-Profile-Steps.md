@@ -56,8 +56,10 @@ The steps are kept in `atomic_ordering`. Each entry is one of:
 | `metadata.group` | no | Steps next to each other with the same group and the same ability are shown as **one step with several uses** (see [Step groups](#step-groups-one-step-several-uses)). It does not change how they run. |
 | `metadata.executor_facts` | no | The values of this step for each system: `darwin`, `linux` and `windows`. Each system has a list of `trait` and `value` pairs, with at most one value per trait. |
 
-A profile can mix plain IDs and step objects. A step that has no values, no group and no repeat is written as a plain ID,
-so a profile edited in the web interface stays in the old form until you give a step values.
+A profile can mix plain IDs and step objects. The web interface adds a new step as a plain ID, unless it has values,
+belongs to a group, or uses an ability that the profile already has. So a profile of plain IDs keeps the old form until
+you give a step values, copy a step, or add an ability a second time. The copied or added step then becomes a step
+object with its own `step_id`, and the ability runs again.
 
 Caldera checks every step when a profile is saved. It refuses, with a message, a step without `ability_id`, an ability
 ID that is not text, `executor_facts` that are not in the form above, an unknown system name, two values for one trait on
@@ -75,9 +77,9 @@ A value fills in a variable of the ability's command, such as `#{file.sensitive.
 - **A value is not a finding.** It is never stored as a fact that was found on a target, and never saved into a fact
   source.
 - **Values are treated exactly like facts.** They are escaped in the same way, and the same rules, requirements and
-  limits apply. Numbers become text. Special characters are escaped too, so a value such as `*.txt` is meant
-  literally, not as a wildcard for every text file. What the command then does with the value depends on the
-  ability.
+  limits apply. Numbers become text. Which special characters are escaped depends on the executor. With `sh`, a
+  value such as `*.txt` is meant literally. With `psh` and `cmd` the star is not escaped, so it can still work as a
+  wildcard. What the command then does with the value depends on the ability.
 - **Requirements still apply.** An ability with a requirement on a fact checks the step's value like any other fact.
   For example, Stockpile's `paw_provenance` requirement asks for a fact that the agent itself found, so a step value
   for that fact does not satisfy it and the step does not run.
@@ -96,6 +98,11 @@ The examples on this page use abilities of the Stockpile plugin. Like any advers
 of the agents: the first two search for files and copy up to three of the files they find into a folder named `staged`
 in the agent's working folder, which the operation's clean-up removes. Run them only on computers meant for testing.
 
+Choose the fact source before you start them. The New Operation window starts with the fact source `basic`, whose rules
+block every value of `file.sensitive.extension` except png, wav and yml. With it, the Find files steps of these examples
+do not run. Press **New Source** on the Fact Sources page to make a source without rules, and choose it for the
+operation.
+
 This example finds PDF, Word and Excel files with one step that uses the Find files ability three times
 ({download}`download <examples/adversary-steps/example-step-group.yml>`):
 
@@ -112,7 +119,7 @@ On a Linux agent, the three uses run `find / -name '*.pdf' ...`, `find / -name '
 Stockpile profile "Ransack" lists Find files twice, and it runs once.
 
 **Step objects:** to run an ability again, at another place or with other values, use a step object with its own
-`step_id`. Each such step runs once, even if two steps happen to produce the same command. This example looks for
+`step_id`. Each such step runs, even if two steps happen to produce the same command. This example looks for
 configuration files first, named differently on each system, and for PDF files later
 ({download}`download <examples/adversary-steps/example-step-twice.yml>`):
 
@@ -120,12 +127,13 @@ configuration files first, named differently on each system, and for PDF files l
 :language: yaml
 ```
 
-A **singleton** ability still runs a given command only once per operation, also when two steps ask for it. The
-operation report gives that reason for the second step.
+A **singleton** ability still does not run a command again that already worked in the operation, also when two steps ask
+for it. The operation report gives that reason for the second step.
 
 The last example sets a value for Linux and macOS only. On a Windows agent, the Find files step is skipped with the
 reason "The step has no value for file.sensitive.extension on windows". The Discover Mail Server step has no values, so
-it takes `target.org.domain` from the operation's fact source, as before
+it takes `target.org.domain` from the operation's fact source, as before. No fact source that comes with Caldera has this
+fact, so add it to the source that you choose, with 1 as the score: a fact with score 0 is not used
 ({download}`download <examples/adversary-steps/example-step-systems.yml>`):
 
 ```{literalinclude} examples/adversary-steps/example-step-systems.yml
@@ -137,14 +145,16 @@ it takes `target.org.domain` from the operation's fact source, as before
 On the Adversaries page, each row of a profile is one step. A step with several uses lists them below its name, with
 the value of each use for each system.
 
-- **Values:** click a step to open it. For each use, the form shows every variable of the ability's commands and a
-  field for each system. A field left empty on every system takes its value from the operation's facts. A field left
-  empty on only some systems means that the step is skipped there, and the form says so.
+- **Values:** click a step to open it. For each use, the form shows the variables that the ability's commands take from
+  facts, with a field for each system whose command uses the variable. A field left empty on every system takes its
+  value from the operation's facts. A field left empty on only some systems means that the step is skipped there, and
+  the form says so. Press **Done** to keep your changes, or **Cancel** to drop them. They reach the server only with
+  **Save**, see below.
 - **Add another use** adds a use to the step. **Remove** takes one away. A step with one use left is no longer a group.
 - **Copy** (the copy button of a row) adds a copy of the step, with all its uses and values. The copy gets new step IDs.
 - **Move:** drag a step by its handle. A step moves with all its uses.
 - **Save** sends the profile to the server. Steps that you did not change are sent back as they came, including fields
-  that this version does not know.
+  that this version does not know. Only a step object without a `step_id` gets one.
 
 The page also marks steps that will not run as written:
 
@@ -152,9 +162,11 @@ The page also marks steps that will not run as written:
 - a plain ID that is listed before, which does not run again;
 - a step with fields that this version does not know: such a profile can be saved but not started (see below).
 
-**Export** writes the profile as a YAML file in the form shown above. **Import** reads files in this form and in the
-old form. Tags and the objective survive the round trip. The plugin that a profile belongs to does not: Caldera sets it
-from where the file is stored.
+**Export** writes the profile as a YAML file in the form shown above, followed by a description of its abilities for the
+reader. **Import** reads files in this form and in the old form, and skips that description. The file name ends in
+`.yaml`. To put the file into a data folder, change the ending to `.yml`: Caldera loads only those. Tags and the
+objective survive the round trip. The plugin that a profile belongs to does not: Caldera sets it from where the file is
+stored.
 
 ## Running a profile that has step values
 
@@ -205,7 +217,7 @@ The example files start with a comment that says so.
 a message that names `atomic_ordering`, or `phases` when the steps came in that old form; nothing is stored. The older
 `/api/rest` interface answers 400 in the same case.
 
-**Operation report:** each command of the report has a `step_id` when it belongs to a step object, and the report has
+**Operation report:** each command of the report has a `step_id`, which is `null` for plain IDs, and the report has
 a list `skipped_steps` next to `skipped_abilities` (see [Operation Results](Operation-Results.md#operation-report)).
 
 ## Reading the results of an operation
