@@ -14,6 +14,7 @@ import pytest
 import yaml
 from aiohttp import FormData, web
 
+import server as server_module
 from app.api.rest_api import RestApi
 from app.contacts.contact_http import Contact
 from app.objects.c_adversary import Adversary
@@ -379,3 +380,130 @@ def test_commands_name_no_release():
     releases = [release for text in PAGES.values() for release in re.findall(r'git clone .*--branch (\S+)', text)]
     assert len(releases) >= 3
     assert set(releases) == {'x.x.x'}
+
+
+# a name in bold beside a word that says it is something to click, choose or open
+CONTROL = re.compile(r'\b(?:click(?:ing)?|press|choos(?:e|ing)|select|open|under|with) (?:the )?\*\*([^*]+?):?\*\*(?! *:)|\*\*([^*]+?)\*\* (?:page|button|window|menu|adds?|removes?|works?|writes|reads|sends)\b', re.I)
+
+
+def test_names_of_buttons_and_pages_are_those_of_the_web_interface():
+    """A name in bold stands in a page of core's web interface or of a plugin: alone on its line or in quotes. The name of a
+    page is an entry of the menu."""
+    views = [file for folder in (CORE / 'plugins' / 'magma' / 'src', *CORE.glob('plugins/*/gui')) for file in folder.rglob('*')
+             if file.suffix in ('.vue', '.js') and not {'node_modules', 'tests'} & set(file.relative_to(CORE).parts)]
+    if not views:
+        pytest.skip('The plugin magma is not here, so there are no pages to compare with.')
+    shown = {name for file in views for line in file.read_text(encoding='utf-8').splitlines() for name in _shown_names(line)}
+    named = {(page, name[1] or name[2]) for page, text in PAGES.items() for name in CONTROL.finditer(text)}
+    menu = {name.lower() for file in views for name in re.findall(r'router-link\S*\(to="[^"]+"\) (.+)', file.read_text(encoding='utf-8'))}
+    pages = {(page, name) for page, text in PAGES.items() for name in re.findall(r'\*\*([^*]+)\*\* page\b', text)}
+    assert len(views) >= 60 and len(menu) >= 13
+    assert len({name for _, name in pages}) >= 9
+    assert sorted((page, name) for page, name in pages if name.lower() not in menu) == []
+    assert len({name for _, name in named}) >= 30
+    built = re.compile('|'.join(re.sub(r'\\\$\\\{.*?\\\}', r'\\w+', re.escape(name)) for name in shown if re.match(r'\w+ \$\{[^}]*\}$', name)))
+    assert sorted((page, name) for page, name in named if name.lower() not in shown and not built.fullmatch(name.lower())) == []
+    assert [page for page, text in PAGES.items() if re.search(r'Advanced\W+(->|>)', text)] == []  # a menu of the older pages
+
+
+def _shown_names(line):
+    """The texts of a line of a page: what stands in quotes, and each end of the line that begins after a space."""
+    words = line.strip().split(' ')
+    yield from (text.strip().lower() for text in re.findall(r'"([^"]+)"|\'([^\']+)\'|`([^`]+)`', line) for text in text)
+    yield from (' '.join(words[start:]).lower() for start in range(max(0, len(words) - 6), len(words)))
+
+
+def test_start_options_are_those_of_the_server():
+    """The list of options has each option of server.py, and no other."""
+    section = re.search(r'\n#+ Startup parameters\n(.*?)\n#', PAGES['sphinx-docs/Server-Configuration.md'], re.S)[1]
+    listed = [option for line in section.splitlines() if line.startswith('- `-') for option in re.findall(r'(?<![\w-])--?[A-Za-z][\w-]*', line.partition('`:')[0])]
+    options = [set(action.option_strings) for action in server_module._get_parser()._actions if '--help' not in action.option_strings]
+    known = set().union(*options)
+    assert len(options) >= 7
+    assert set(listed) <= known
+    assert [names for names in options if not names & set(listed)] == []
+    used = {option for text in PAGES.values() for line in re.findall(r'server\.py((?: +[\w./-]+)+)', text) for option in re.findall(r'(?<!\S)--?[\w-]+', line)}
+    assert len(used) >= 3
+    assert used <= known
+
+
+def test_build_arguments_are_those_of_the_dockerfile():
+    known = set(re.findall(r'^ARG (\w+)', (CORE / 'Dockerfile').read_text(encoding='utf-8'), re.M))
+    used = {name for text in PAGES.values() for name in re.findall(r'--build-arg (\w+)', text)}
+    builds = [line for text in PAGES.values() for line in re.findall(r'docker build .*', text)]
+    assert len(known) >= 4 and len(builds) >= 1
+    assert used <= known
+
+
+def test_files_that_the_pages_name_exist():
+    """Each file of core or of a plugin that is named with its folder. The reader makes the others."""
+    made = {'conf/local.yml': 'the first start writes it', 'conf/foo.yml': 'an example of a name',
+            'plugins/stockpile/app/privileged_persistence.py': 'the reader writes it',
+            'plugins/stockpile/data/planners/80efdb6c-bb82-4f16-92ae-6f9d855bfb0e.yml': 'the reader writes it'}
+    named = {(page, path) for page, text in PAGES.items() for path in re.findall(r'(?<![\w./-])/?((?:app|conf|plugins)/[\w./-]+\.(?:py|yml|vue|go))\b', text)}
+    paths = {path for _, path in named}
+    assert len(paths) >= 12
+    assert made.keys() <= paths
+    here = {path for path in paths if not path.startswith('plugins/') or any((CORE / Path(*Path(path).parts[:2])).glob('*'))}
+    assert sorted((page, path) for page, path in named if path in here and path not in made and not (CORE / path).is_file()) == []
+
+
+@pytest.mark.parametrize('heading, owners', [('Planning Service Utilities', (PlanningService,)), ('Operation Utilities', (Operation, PlanningService)),
+                                             ('Knowledge Service', (KnowledgeService,))])
+def test_functions_that_a_planner_can_call_exist(heading, owners):
+    section = re.search(r'\n#+ %s\n(.*?)(?=\n#|\Z)' % heading, PAGES['sphinx-docs/How-to-Build-Planners.md'], re.S)[1]
+    names = re.findall(r'^\s*[*-] +`(?:\w+\.)*(\w+)\(', section, re.M)
+    assert len(names) >= 3
+    assert [name for name in names if not any(hasattr(owner, name) for owner in owners)] == []
+
+
+async def test_example_planner_runs_each_of_its_buckets():
+    """The planner of the page asks for tactics that abilities have, and every branch of it is run."""
+    page = PAGES['sphinx-docs/How-to-Build-Planners.md'].partition('### Creating the Planner Object')[0]
+    code = ''.join(block[1] for block in BLOCK.finditer(page) if re.match(r'\s*class |    async def ', block[1]))
+    tactics = {file.parent.name for file in CORE.glob('plugins/stockpile/data/abilities/*/*.yml')}
+    if not tactics:
+        pytest.skip('The plugin stockpile is not here, so there are no abilities to compare with.')
+    space, asked, run = {}, set(), set()
+    exec(compile(code, 'the example planner', 'exec'), space)
+
+    class Planning:
+        async def get_links(self, operation, buckets=None, **_):
+            asked.update(buckets or ())
+            return [Agent(paw='abcdef')] if set(buckets or ()) <= tactics else []  # only the paw is read
+
+        async def exhaust_bucket(self, planner, bucket, operation, **_):
+            asked.add(bucket)
+            run.add(bucket)
+
+        async def execute_planner(self, planner):
+            for _ in range(20):
+                if planner.next_bucket is None:
+                    return
+                await getattr(planner, planner.next_bucket)()
+
+        async def default_next_bucket(self, current_bucket, state_machine):
+            return state_machine[(state_machine.index(current_bucket) + 1) % len(state_machine)]
+
+    class Running:
+        def __init__(self, found):
+            self.found = found
+            self.agents = [Agent(paw='abcdef')]
+
+        async def apply(self, link):
+            return link
+
+        async def wait_for_links_completion(self, links):
+            run.add('privilege-escalation')
+
+        async def has_fact(self, trait, value):
+            return self.found
+
+    runs = []
+    for found in (True, False):
+        run.clear()
+        await space['LogicalPlanner'](Running(found), Planning()).execute()
+        runs.append(set(run))
+    assert len(asked) >= 5
+    assert asked <= tactics
+    assert runs == [asked, asked - {'persistence'}]  # the page leaves this one out when nothing was found

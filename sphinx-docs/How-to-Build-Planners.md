@@ -149,7 +149,7 @@ This will create a planner in Caldera which will call the module we've created a
 
 ### Using the Planner
 
-To use the planner, create an Operation and select "privileged_persistence" in the planner dropdown. Any selected planner will use the abilities in the selected adversary profile during the operation. Since abilities are automatically added to buckets which correlate to MITRE ATT&CK tactics, any abilities with the following tactics will be executed by the privileged_persistence planner: _privilege_escalation_, _persistence_, _collection_, _discovery_, and _lateral_movement_.
+To use the planner, create an Operation and select "privileged_persistence" in the planner dropdown. Any selected planner will use the abilities in the selected adversary profile during the operation. Since abilities are automatically added to buckets which correlate to MITRE ATT&CK tactics, any abilities with the following tactics will be executed by the privileged_persistence planner: `privilege-escalation`, `persistence`, `collection`, `discovery`, and `lateral-movement`.
 
 ## A Minimal Planner
 
