@@ -186,6 +186,12 @@ def test_sample_report_encodes_the_commands_of_an_agent_as_core_does(monkeypatch
     assert [text for text in shown if BaseWorld.encode_string(BaseWorld.decode_bytes(text)) != text] == []
 
 
+def test_sample_report_names_only_the_example_user():
+    users = re.findall(r'/Users/(\w+)', PAGES['sphinx-docs/Operation-Results.md'])
+    assert len(users) >= 30
+    assert set(users) == {'foo'}
+
+
 def test_settings_file_is_the_one_that_core_has(monkeypatch):
     """Each setting shown has the value in conf/default.yml, or a placeholder where the first start writes its own value."""
     monkeypatch.chdir(CORE)
