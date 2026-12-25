@@ -244,7 +244,7 @@ Facts are composed of the following:
 
 * **name**: a descriptor which identifies the type of the fact and can be used for variable names within abilities. Example: `host.user.name`. Note that Caldera 3.1.0 and earlier required fact names/traits to be formatted as `major.minor.specific` but this is no longer a requirement.
 * **value**: any arbitrary string. An appropriate value for a `host.user.name` may be "Administrator" or "John".
-* **score**: an integer which associates a relative importance for the fact. A fact that an ability finds, or that a file or a request names without a score, gets a score of 1. A new fact on the **Fact Sources** page starts with 0, so enter a score there. If a `host.user.password` fact is important or has a high chance of success if used, you may assign it a score of 5. When an ability uses a fact to fill in a variable, it will use those with the highest scores first. If a fact has a score of 0, it will be blocklisted - meaning it cannot be used in the operation.
+* **score**: an integer which associates a relative importance for the fact. A fact that an ability finds, or that a file or a request names without a score, gets a score of 1. If a `host.user.password` fact is important or has a high chance of success if used, you may assign it a score of 5. When an ability uses a fact to fill in a variable, it will use those with the highest scores first. If a fact has a score of 0, it will be blocklisted - meaning it cannot be used in the operation.
 
 > If a property has a prefix of `host.` (e.g., `host.user.name`) you can ensure that the fact will only be used by the host that collected it if you add the `plugins.stockpile.app.requirements.paw_provenance` requirement to the ability using the fact.
 
