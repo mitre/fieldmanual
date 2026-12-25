@@ -258,7 +258,7 @@ Rules act similar to firewall rules and have three key components: trait, action
 
 1. **Trait** specifies the name of the fact that the rule will apply to
 2. **Action** (ALLOW, DENY) will allow or deny the fact from use if it matches the rule
-3. **Match** determines if the rule applies to the value of the fact. It is a regular expression, or an IPv4 address or [subnet](#subnets)
+3. **Match** determines if the rule applies to the value of the fact. It is a regular expression, or an [IP address](#ip-addresses) or [subnet](#subnets)
 
 During an operation, the planning service matches each link against the rule-set, discarding it if any of the fact assignments in the link match a rule specifying DENY and keeping it otherwise. In the case that multiple rules match the same fact assignment, the last one listed will be given priority.
 
@@ -297,7 +297,7 @@ Rules can be added or modified through the GUI by navigating to *Advanced -> Sou
 
 ### IP Addresses
 
-When the match is an IPv4 address or subnet and the fact's value is an IPv4 address, the rule compares addresses instead of applying the match as a regex. An address matches only the same address, and a subnet matches the addresses inside it.
+When the match is an IPv4 or IPv6 address or subnet, the rule compares addresses instead of applying the match as a regex. An address matches only the same address, and a subnet matches the addresses inside it. This holds for a fact whose value is an address, an address with a port (`10.245.112.10:445`) or a subnet. All other values are compared with the match as text.
 
 **IP Address Example**
 
@@ -310,9 +310,9 @@ When the match is an IPv4 address or subnet and the fact's value is an IPv4 addr
     match: 10.245.112.10
 ```
 
-In this example, Caldera may use 10.245.112.10, but not 10.245.112.100 or 10.245.112.101. Earlier versions also applied an address match as a regex, so `10.245.112.10` also matched longer addresses that start with it, and a DENY for 127.0.0.1 also denied 127.0.0.10. A DENY for one address therefore denies fewer facts than before. To match addresses by prefix, write an explicit regex, for example `127\.0\.0\.1\d*`.
+In this example, Caldera may use 10.245.112.10 and 10.245.112.10:445, but not 10.245.112.100 or 10.245.112.101. Earlier versions also applied an address match as a regex, so `10.245.112.10` also matched longer addresses that start with it, and a DENY for 127.0.0.1 also denied 127.0.0.10. A DENY for one address therefore denies fewer facts than before. To match addresses by prefix, write an explicit regex, for example `127\.0\.0\.1\d*`.
 
-Facts whose value is a subnet are still matched against address and subnet rules as a regex, from the start of the value. This applies to both actions: a DENY for 127.0.0.1 also denies 127.0.0.1/32, and the example above also allows 10.245.112.10/32 and 10.245.112.100/30. To allow the address only, write a regex that ends with it: `10\.245\.112\.10$`.
+A fact whose value is a subnet may be used only if the rules allow every address in it. The example above allows 10.245.112.10/32, which is this one address, but not 10.245.112.8/29, which has others too. In the same way, a DENY for one address also denies each subnet that contains it. To allow the address only when it stands alone, without a port or `/32`, write a regex that ends with it: `10\.245\.112\.10$`.
 
 ### Fact Source Adjustments
 

@@ -111,7 +111,8 @@ class TestRules:
     @pytest.mark.parametrize('heading, value, allowed', [
         ('### Subnets', '10.245.112.1', True), ('### Subnets', '10.245.112.254', True), ('### Subnets', '10.245.113.1', False),
         ('### IP Addresses', '10.245.112.10', True), ('### IP Addresses', '10.245.112.100', False), ('### IP Addresses', '10.245.112.101', False),
-        ('### IP Addresses', '10.245.112.10/32', True), ('### IP Addresses', '10.245.112.100/30', True),
+        ('### IP Addresses', '10.245.112.10/32', True), ('### IP Addresses', '10.245.112.8/29', False),
+        ('### IP Addresses', '10.245.112.10:445', True), ('### IP Addresses', '10.245.112.100:445', False),
     ])
     async def test_example(self, heading, value, allowed):
         rules = _rules_of(heading)
@@ -119,7 +120,8 @@ class TestRules:
 
     @pytest.mark.parametrize('match, value, matches', [
         ('127.0.0.1', '127.0.0.10', False), ('127.0.0.1', '127.0.0.1/32', True), (r'127\.0\.0\.1\d*', '127.0.0.10', True),
-        (r'10\.245\.112\.10$', '10.245.112.10', True), (r'10\.245\.112\.10$', '10.245.112.10/32', False), (r'10\.245\.112\.10$', '10.245.112.100/30', False),
+        ('127.0.0.1', '127.0.0.0/30', True), (r'10\.245\.112\.10$', '10.245.112.10', True),
+        (r'10\.245\.112\.10$', '10.245.112.10/32', False), (r'10\.245\.112\.10$', '10.245.112.10:445', False),
     ])
     async def test_match_in_the_text(self, match, value, matches):
         rules = Source.load(dict(rules=[dict(action='DENY', trait='my.host.ip', match=match)])).rules
