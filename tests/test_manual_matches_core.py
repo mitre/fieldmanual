@@ -3,6 +3,7 @@
 Run from the caldera root, e.g. ``python -m pytest plugins/fieldmanual/tests``.
 """
 import argparse
+import inspect
 import json
 import re
 import shlex
@@ -24,7 +25,10 @@ from app.objects.c_obfuscator import Obfuscator
 from app.objects.c_operation import Operation
 from app.objects.c_planner import Planner
 from app.objects.c_source import Source
+from app.objects.secondclass.c_executor import ExecutorSchema
 from app.objects.secondclass.c_fact import Fact
+from app.objects.secondclass.c_link import Link
+from app.objects.secondclass.c_visibility import Visibility
 from app.service.app_svc import AppService
 from app.service.auth_svc import AuthService
 from app.service.contact_svc import ContactService
@@ -104,6 +108,15 @@ class TestExamples:
         ability, = await data_svc.locate('abilities')
         assert ability.technique_id and list(ability.executors)
         assert ability.additional_info == {}  # the names that core does not know
+        # Core says nothing about such a name in a platform block
+        assert {name for executors in content['platforms'].values() for executor in executors.values() for name in executor} <= set(ExecutorSchema().fields)
+
+
+def test_parts_of_a_platform_block_are_those_that_core_reads():
+    listed = re.search(r'Each platform block consists of a:\n((?:\* .*\n)+)', PAGES['sphinx-docs/Basic-Usage.md'])[1]
+    names = re.findall(r'^\* (\w+) \(', listed, re.M)
+    assert len(names) >= 6
+    assert set(names) <= set(ExecutorSchema().fields)
 
 
 class TestRules:
@@ -136,6 +149,39 @@ def test_default_obfuscator_is_the_one_that_core_has():
              for name in re.findall(r'\*([\w-]+)\*', line)]
     assert len(named) >= 2
     assert set(named) == {Operation(name='').obfuscator}
+
+
+def test_default_planner_is_the_one_that_core_has():
+    named = [name for text in PAGES.values() for names in re.findall(r'default _(\w+)_ planner|default planner, _(\w+)_', text) for name in names if name]
+    assert len(named) >= 3
+    assert set(named) == {BaseWorld.strip_yml(CORE / 'conf' / 'default.yml')[0]['objects.planners.default']}
+
+
+def test_visibility_is_the_one_that_an_operation_starts_with():
+    page = PAGES['sphinx-docs/Basic-Usage.md']
+    from_page, from_request, ability = re.search(r'web interface starts with (\d+), and one from a request that does not name it with (\d+)\. '
+                                                 r'Each ability starts with (\d+)', page).groups()
+    assert int(from_request) == inspect.signature(Operation.__init__).parameters['visibility'].default
+    assert int(ability) == Visibility().score
+    windows = [file.read_text(encoding='utf-8') for file in CORE.glob('plugins/magma/src/components/*/Create*Modal.vue')]
+    if not windows:
+        pytest.skip('The plugin magma is not here, so there are no pages to compare with.')
+    starts = [start for text in windows for start in re.findall(r'\bvisibility = ref\((\d+)\)', text)]
+    assert len(starts) >= 2
+    assert set(starts) == {from_page}
+
+
+def test_sample_report_encodes_the_commands_of_an_agent_as_core_does(monkeypatch):
+    monkeypatch.setattr(BaseWorld, '_app_configuration', {})
+    BaseWorld.apply_config('agents', BaseWorld.strip_yml(CORE / 'conf' / 'agents.yml')[0])
+    page = PAGES['sphinx-docs/Operation-Results.md']
+    sample = json.loads(BLOCK.search(page, page.index('### Sample Operation Report'))[1])
+    agent, command = Agent(paw='abcdef'), BaseWorld.encode_string('whoami')
+    agent.links.append(Link(command=command, plaintext_command=command, paw=agent.paw))
+    fields = [name for name, value in agent.display['links'][0].items() if value == command]
+    shown = [link[name] for agent in sample['host_group'] for link in agent['links'] for name in fields]
+    assert len(fields) >= 2 and len(shown) >= 2
+    assert [text for text in shown if BaseWorld.encode_string(BaseWorld.decode_bytes(text)) != text] == []
 
 
 def test_settings_file_is_the_one_that_core_has(monkeypatch):
