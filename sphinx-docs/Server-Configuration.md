@@ -10,8 +10,10 @@
   recover the server state after an accidental `--fresh` startup by running `tar -zxvf data/backup/backup-<timestamp>.tar.gz`
   from the root caldera directory before server startup.
 - `--environment ENVIRONMENT`: Sets a custom configuration file. See "Custom configuration files" below for additional details.
-- `--plugins PLUGINS`: Sets Caldera to run only with the specified plugins
+- `--plugins PLUGINS`: Sets Caldera to run only with the specified plugins of those that the configuration file lists, for example `--plugins sandcat,stockpile` (with a comma and no space between the names)
 - `--insecure`: Uses the `conf/default.yml` file for configuration, not recommended.
+- `--build`: Builds the web interface before the server starts. Needed at the first start, and again after you update Caldera or add a plugin. It downloads packages with npm, so it needs internet access.
+- `--uidev HOST`: Also starts the development server of the web interface under this host name, for example `localhost`. Only for work on the web interface.
 
 ## Configuration file
 
@@ -19,10 +21,14 @@ Caldera's configuration file is located at `conf/local.yml`, written on the firs
 
 Configuration file changes must be made while the server is shut down. Any changes made to the configuration file while the server is running will be overwritten.
 
+Some of the settings can also be changed while the server runs, on the **Settings** page of the web interface.
+
 The YAML configuration file contains all the configuration variables Caldera requires to boot up and run. At its first start the server writes random API keys, passwords, salt and encryption key into `conf/local.yml`. It prints the API keys and the passwords of the users only then, because the file holds their hashes. A documented configuration file is below:
 
 ```yaml
 ability_refresh: 60  # Interval at which ability YAML files will refresh from disk 
+client_max_size_mb: 25  # Largest upload to the older REST API and other addresses outside /api/v2, in megabytes
+api_upload_max_size_mb: 25  # Largest file upload to /api/v2, in megabytes
 api_key_blue: REPLACE_WITH_RANDOM_VALUE  # API key which grants access to Caldera blue
 api_key_red: REPLACE_WITH_RANDOM_VALUE  # API key which grants access to Caldera red
 app.contact.dns.domain: mycaldera.caldera  # Domain for the DNS contact server
@@ -36,6 +42,7 @@ app.contact.websocket: 0.0.0.0:7012  # Listen host and port for the Websocket co
 objects.planners.default: atomic  # Specify which planner should be used by default (works for all objects, just replace `planners` with the appropriate object type name)
 crypt_salt: REPLACE_WITH_RANDOM_VALUE  # Salt for file encryption
 encryption_key: REPLACE_WITH_RANDOM_VALUE  # Encryption key for file encryption
+session_expiration_days: 7  # Days until a user has to log in again
 exfil_dir: /tmp/caldera  # The directory where files exfiltrated through the /file/upload endpoint will be stored
 host: 0.0.0.0  # Host the server will listen on 
 plugins:  # List of plugins to enable
@@ -49,6 +56,7 @@ plugins:  # List of plugins to enable
 - sandcat
 - stockpile
 - training
+plugins.live.enabled: true  # Whether plugins can be turned on and off while the server runs
 port: 8888  # Port the server will listen on
 reports_dir: /tmp  # The directory where reports are saved on server shutdown
 auth.login.handler.module: default  # Python import path for auth service login handler ("default" will use the default handler)
@@ -75,13 +83,13 @@ Custom configuration files can be created with a new file in the `conf/` directo
 
 Caldera will choose the configuration file to use in the following order:
 
-1. A config specified with the `-E` or `--environment` command-line options.  For instance, if started with `python caldera.py -E foo`, Caldera will load it's configuration from `conf/foo.yml`.
+1. A config specified with the `-E` or `--environment` command-line options.  For instance, if started with `python3 server.py -E foo`, Caldera will load its configuration from `conf/foo.yml`.
 2. `conf/local.yml`: Caldera will prefer the local configuration file if no other options are specified.
 3. `conf/default.yml`: If no config is specified with the `-E` option and it cannot find a `conf/local.yml` configuration file, Caldera will use its default configuration options.
 
 ## Enabling LDAP login
 
-Caldera can be configured to allow users to log in using LDAP. To do so add an `ldap` section to the config with the following fields:
+Caldera can be configured to allow users to log in using LDAP. This needs one more package: `pip3 install -r requirements-ldap.txt`. Then add an `ldap` section to the config with the following fields:
 
 * **dn**: the base DN under which to search for the user
 * **server**: the URL of the LDAP server, optionally including the scheme and port

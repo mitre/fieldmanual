@@ -42,10 +42,10 @@ Caldera has a backup, cleanup, and save procedure that runs when the key combina
       ```
       export PATH=$PATH:/usr/local/go/bin
       ```
-   2. If there are issues with a specific package, run something like the following:
+   2. If there are issues with a specific package, download the packages that the agent needs in its own directory:
       ```
-      go get -u github.com/google/go-github/github
-      go get -u golang.org/x/oauth2
+      cd plugins/sandcat/gocat
+      go mod download
       ```
 
 ### Running the agent
@@ -58,14 +58,14 @@ Caldera has a backup, cleanup, and save procedure that runs when the key combina
 ### No operation output
 
 1. Ensure that at least one agent is running before running the operation.
-   1. Check that the agent is running either on the server or in the agent-specific settings under last checked in time.
-   1. Alternatively, clear out the running agent list using the red X's. Wait for active agents to check in and repopulate the table.
+   1. Check that the agent is running either on the server or on the **Agents** page under "last seen".
+   1. Alternatively, clear out the running agent list with **Bulk Actions** on the **Agents** page. Wait for active agents to check in and repopulate the table.
 1. Ensure that an adversary is selected before running the operation.
 1. Check each ability on the adversary profile.
    1. Abilities show an icon for which operating system they run on. Match this up with the operating systems of the running agents.
-   1. Abilities have specific executors in the details. Match this up with the executors of the running agents (found under the agent-specific settings).
+   1. Abilities have specific executors in the details. Match this up with the executors of the running agents (click the row of the agent on the **Agents** page).
    1. Look at each ability command. If there is a fact variable inside - shown by #{} syntax - the ability will need to be "unlocked" by another ability, in a prior step, before it can run. 
 
 ## Opening Files
 
-1. Files are encrypted by default and can be decrypted with the following utility: <https://github.com/mitre/caldera/blob/master/app/utility/file_decryptor.py> 
+1. Files are encrypted by default and can be decrypted, see [Unencrypting the files](Exfiltration.md#unencrypting-the-files).

@@ -49,7 +49,7 @@ Once the clone completes, we can jump in to the new `caldera` directory:
 cd caldera
 ```
 
-Next, install the pip requirements:
+Next, install the pip requirements. We recommend a Python virtual environment for them (`python3 -m venv .calderavenv`, then `source .calderavenv/bin/activate`):
 
 ```sh
 sudo pip3 install -r requirements.txt
@@ -63,7 +63,7 @@ python3 server.py --build
 
 The `--build` argument is only required on the first boot of the Caldera server, or when latest changes are pulled.
 
-Once started, log in to http://localhost:8888 with the `red` using the password shown on screen at the first server start.
+Once started, log in to http://localhost:8888 as the user `red` with the password shown on screen at the first server start.
 
 To learn how to use Caldera, navigate to the Training plugin and complete the capture-the-flag style course.
 
@@ -81,7 +81,7 @@ Next, build the docker image, changing the image tag as desired.
 
 ```sh
 cd caldera
-docker build --build-arg WIN_BUILD=true . -t caldera:server
+docker build . -t caldera:server
 ```
 
 Alternatively, you can use the `docker-compose.yml` file by running:
@@ -132,5 +132,13 @@ Caldera can then be started as usual on the offline server:
 
 ```sh
 cd caldera
-python3 server.py --build
+python3 server.py
+```
+
+Leave out `--build` there, because it downloads packages with npm. Instead, build the web interface on the machine with internet access, before you copy the `caldera` directory:
+
+```sh
+cd caldera/plugins/magma
+npm install
+npm run build
 ```
