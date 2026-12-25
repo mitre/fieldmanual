@@ -7,9 +7,10 @@ The original REST API has been deprecated. The new REST API v2 documentation can
 ### /api/rest
 
 You can interact with all parts of Caldera through the core REST API endpoint /api/rest. Every request to it
-needs an API key in the `KEY` header, also a request to "localhost". The keys are the settings `api_key_red` and
-`api_key_blue` in the [configuration file](Server-Configuration.md#configuration-file). In the examples below, the
-variable `API_KEY` holds the key.
+needs an API key in the `KEY` header or the cookie of a user who is logged in, also a request to "localhost". The
+keys are the settings `api_key_red` and `api_key_blue` in the [configuration file](Server-Configuration.md#configuration-file).
+In the examples below, the variable `API_KEY` holds the key. The other names with a `$`, such as `$operation_id`, stand
+for a value that you write there yourself: the shell does not fill in variables inside single quotes.
 
 > Any request to this endpoint must include an "index" as part of the request, which routes it to the appropriate object type. 
 

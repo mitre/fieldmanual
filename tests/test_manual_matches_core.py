@@ -186,7 +186,8 @@ def _requests():
             first = text.count('\n', 0, block.start()) + 2
             variables = dict(re.findall(r"^(\w+)=\$\(echo '(.*)' \| base64\)$", block[1], re.M))
             for number, line in enumerate(block[1].splitlines(), first):
-                if line.strip().startswith('curl '):
+                line = line.strip().removeprefix('$ ')
+                if line.startswith('curl '):
                     yield '%s:%d' % (page, number), re.split(r' [|>] |;', line)[0], variables
 
 
@@ -253,7 +254,7 @@ class TestRequests:
         return {str(file.parent.relative_to(server.exfil_dir)) for file in server.exfil_dir.rglob('file.txt')}
 
     def test_subjects_are_found(self):
-        assert len(REQUESTS) >= 15
+        assert len(REQUESTS) >= 16
 
     @pytest.mark.parametrize('line, variables', [request[1:] for request in REQUESTS], ids=[request[0] for request in REQUESTS])
     async def test_every_request_is_accepted(self, server, line, variables, tmp_path, caplog):
@@ -351,7 +352,7 @@ def test_message_names_the_field_with_the_bad_step(field):
 
 
 # a program that Caldera needs, and the versions behind its name
-PROGRAM = re.compile(r'\b(python|node(?:\.?js)?|go(?:lang)?) +((?:v?\d[\d.]*\+?(?:, | or | and )?)+)', re.I)
+PROGRAM = re.compile(r'\b(python|node(?:\.?js)?|go(?:lang)?) +(?:version +)?((?:v?\d[\d.]*\+?(?:, | or | and )?)+)', re.I)
 
 
 def _named_versions(text):
