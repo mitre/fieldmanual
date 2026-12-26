@@ -8,7 +8,7 @@ Caldera aims to support a wide range of target systems, the core requirements ar
 
 * Linux or MacOS operating system
 * Python 3.11 or later (with pip3)
-* Node.js 22.12 or later, to build the web interface. Node.js 26 LTS is recommended.
+* Node.js 20.19+, 22.12+ or newer to build the web interface (26 LTS recommended)
 * A modern browser (Google Chrome is recommended)
 * The packages listed in the [requirements file](https://github.com/mitre/caldera/blob/master/requirements.txt), and those that the enabled plugins need
 
@@ -61,9 +61,9 @@ pip3 install -r requirements.txt
 The fieldmanual, training and debrief plugins are enabled by default and need packages of their own. The fieldmanual plugin builds this documentation with them; the other two do not load without them. Debrief needs `lxml`, and `reportlab` from the requirements of the training plugin:
 
 ```sh
-sudo pip3 install -r plugins/fieldmanual/requirements.txt
-sudo pip3 install -r plugins/training/requirements.txt
-sudo pip3 install lxml==6.2.1
+pip3 install -r plugins/fieldmanual/requirements.txt
+pip3 install -r plugins/training/requirements.txt
+pip3 install lxml==6.2.1
 ```
 
 If you enable another plugin that has a `requirements.txt`, install that file in the same way.
