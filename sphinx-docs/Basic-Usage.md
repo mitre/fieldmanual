@@ -254,11 +254,11 @@ Fact sources can be added or modified through the GUI by navigating to *Advanced
 
 A rule is a way of restricting or placing boundaries on Caldera. Rules are directly related to facts and should be included in a fact sheet.
 
-Rules act similar to firewall rules and have three key components: fact, action, and match
+Rules act similar to firewall rules and have three key components: trait, action, and match
 
-1. **Fact** specifies the name of the fact that the rule will apply to
+1. **Trait** specifies the name of the fact that the rule will apply to
 2. **Action** (ALLOW, DENY) will allow or deny the fact from use if it matches the rule
-3. **Match** regex rule on a fact's value to determine if the rule applies
+3. **Match** determines if the rule applies to the value of the fact. It is a regular expression, or an IPv4 address or [subnet](#subnets)
 
 During an operation, the planning service matches each link against the rule-set, discarding it if any of the fact assignments in the link match a rule specifying DENY and keeping it otherwise. In the case that multiple rules match the same fact assignment, the last one listed will be given priority.
 
@@ -267,10 +267,10 @@ During an operation, the planning service matches each link against the rule-set
 ```
 rules:
   - action: DENY
-    fact: file.sensitive.extension
+    trait: file.sensitive.extension
     match: .*
   - action: ALLOW
-    fact: file.sensitive.extension
+    trait: file.sensitive.extension
     match: txt
 ```
 
@@ -284,16 +284,35 @@ Rules can also match against subnets.
 
 ```
   - action: DENY
-    fact: my.host.ip
+    trait: my.host.ip
     match: .*
   - action: ALLOW
-    fact: my.host.ip
+    trait: my.host.ip
     match: 10.245.112.0/24
 ```
 
 In this example, the rules would permit Caldera to only operate within the 10.245.112.1 to 10.245.112.254 range.
 
 Rules can be added or modified through the GUI by navigating to *Advanced -> Sources* and clicking on '+ view rules'.
+
+### IP Addresses
+
+When the match is an IPv4 address or subnet and the fact's value is an IPv4 address, the rule compares addresses instead of applying the match as a regex. An address matches only the same address, and a subnet matches the addresses inside it.
+
+**IP Address Example**
+
+```
+  - action: DENY
+    trait: my.host.ip
+    match: .*
+  - action: ALLOW
+    trait: my.host.ip
+    match: 10.245.112.10
+```
+
+In this example, Caldera may use 10.245.112.10, but not 10.245.112.100 or 10.245.112.101. Earlier versions also applied an address match as a regex, so `10.245.112.10` also matched longer addresses that start with it, and a DENY for 127.0.0.1 also denied 127.0.0.10. A DENY for one address therefore denies fewer facts than before. To match addresses by prefix, write an explicit regex, for example `10\.245\.112\.10\d*`.
+
+Facts whose value is a subnet are still matched against address and subnet rules as a regex, from the start of the value. This applies to both actions: a DENY for 127.0.0.1 also denies 127.0.0.1/32, and the example above also allows 10.245.112.10/32 and 10.245.112.100/30. To allow the address only, write a regex that ends with it: `10\.245\.112\.10$`.
 
 ### Fact Source Adjustments
 
