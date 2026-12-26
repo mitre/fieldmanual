@@ -445,8 +445,7 @@ def test_commands_name_no_release():
 
 def test_no_command_installs_packages_for_the_whole_system():
     """With sudo the packages do not go into the virtual environment that the page recommends."""
-    commands = [(page, line.strip()) for page, text in PAGES.items() for block in BLOCK.findall(text) for line in block.splitlines()
-                if re.search(r'\bpip3? install\b', line)]
+    commands = [(page, line.strip()) for page, text in PAGES.items() for line in text.splitlines() if re.search(r'\bpip3? install\b', line)]
     assert len(commands) >= 3
     assert [command for command in commands if 'sudo' in command[1]] == []
 
