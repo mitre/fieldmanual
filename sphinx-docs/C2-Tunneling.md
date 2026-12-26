@@ -15,7 +15,7 @@ Within the Caldera configuration file, adjust the following entries according to
 
 Once the configuration entries are set, simply start the Caldera server up as normal via the `server.py` Python program, and Caldera will automatically attempt to start an SSH server that listens on the specified socket (`app.contact.tunnel.ssh.socket`). 
 
-The contact will first attempt to read in the host private key file specified by `app.contact.tunnel.ssh.host_key_file`, using the passphrase specified by `app.contact.tunnel.ssh.host_key_passphrase`. If it cannot read the file for whatever reason (e.g. file does not exist, or the passphrase is incorrect), then the server will generate its own temporary private key to use for the server. 
+The contact will first attempt to read in the host private key file specified by `app.contact.tunnel.ssh.host_key_file`, using the passphrase specified by `app.contact.tunnel.ssh.host_key_passphrase`. If it cannot read the file for whatever reason (e.g. file does not exist, or the passphrase is incorrect), then the server will generate its own temporary private key to use for the server. When the configured SSH private key cannot be read, the server replaces it with a freshly generated key and logs the reason it could not be used. 
 
 The SSH server should only be used between agents and the C2 server and should not be used to SSH into the Caldera server manually (e.g. to manage the server remotely).
 
