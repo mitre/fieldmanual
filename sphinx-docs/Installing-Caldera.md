@@ -8,7 +8,7 @@ Caldera aims to support a wide range of target systems, the core requirements ar
 
 * Linux or MacOS operating system
 * Python 3.11 or later (with pip3)
-* Node.js 20.19+, 22.12+ or newer to build the web interface (26 LTS recommended)
+* Node.js 22.12 or later, to build the web interface. Node.js 26 LTS is recommended.
 * A modern browser (Google Chrome is recommended)
 * The packages listed in the [requirements file](https://github.com/mitre/caldera/blob/master/requirements.txt), and those that the enabled plugins need
 

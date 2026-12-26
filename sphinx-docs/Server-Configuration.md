@@ -64,7 +64,7 @@ requirements:  # Caldera requirements
   go:
     command: go version
     type: installed_program
-    version: 1.19
+    version: 1.21
   python:
     attr: version
     module: sys
