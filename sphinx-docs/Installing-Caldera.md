@@ -16,7 +16,7 @@ Caldera aims to support a wide range of target systems, the core requirements ar
 
 To set up a development environment for Caldera, and to dynamically compile agents, the following is recommended:
 
-* GoLang 1.24+ (for optimal agent functionality)
+* GoLang 1.26+ (for optimal agent functionality); GoLang 1.21 to 1.25 also works when the computer has Internet access, because it then downloads the newer version by itself
 * Hardware: 8GB+ RAM and 2+ CPUs
 * The packages listed in the [dev requirements file](https://github.com/mitre/caldera/blob/master/requirements-dev.txt)
 
