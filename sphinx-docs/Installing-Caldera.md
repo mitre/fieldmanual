@@ -10,7 +10,7 @@ Caldera aims to support a wide range of target systems, the core requirements ar
 * Python 3.11 or later (with pip3)
 * Node.js 22.12 or later, to build the web interface. Node.js 26 LTS is recommended.
 * A modern browser (Google Chrome is recommended)
-* The packages listed in the [requirements file](https://github.com/mitre/caldera/blob/master/requirements.txt), and those that the enabled plugins need
+* The packages listed in the [requirements file](https://github.com/apache/caldera/blob/master/requirements.txt), and those that the enabled plugins need
 
 ### Recommended
 
@@ -18,17 +18,19 @@ To set up a development environment for Caldera, and to dynamically compile agen
 
 * GoLang 1.26+ (for optimal agent functionality); GoLang 1.21 to 1.25 also works when the computer has Internet access, because it then downloads the newer version by itself
 * Hardware: 8GB+ RAM and 2+ CPUs
-* The packages listed in the [dev requirements file](https://github.com/mitre/caldera/blob/master/requirements-dev.txt)
+* The packages listed in the [dev requirements file](https://github.com/apache/caldera/blob/master/requirements-dev.txt)
 
 ## Installation
 
+### Get a release
+
+Official releases of Apache Caldera are source packages. Download `apache-caldera-x.x.x-incubating-src.tar.gz` from the [Apache download servers](https://www.apache.org/dyn/closer.lua/incubator/caldera/), where x.x.x is the version, [check it](https://www.apache.org/info/verification.html) and unpack it. It holds the core system only. The commands that fetch the plugins of that version are in its `README.md`, under "Get a release".
+
 ### Concise
 
-Caldera can be installed quickly by executing the following commands in your terminal.
+First [get a release](#get-a-release) and fetch its plugins. Then run these commands in its top directory:
 
 ```sh
-git clone https://github.com/mitre/caldera.git --recursive
-cd caldera
 pip3 install -r requirements.txt
 pip3 install -r plugins/fieldmanual/requirements.txt
 pip3 install -r plugins/training/requirements.txt
@@ -38,18 +40,18 @@ python3 server.py --insecure --build
 
 ### Step-by-step Explanation
 
-Start by cloning the Caldera repository recursively, pulling all available plugins. It is recommended to pass the desired [version/release](https://github.com/mitre/caldera/releases) (should be in x.x.x format). Cloning any non-release branch, including master, may result in bugs.
+Start by [getting a release](#get-a-release) with its plugins.
 
-In general, the `git clone` command takes the form:
+To work on Caldera itself, clone the Git repository instead. `--recursive` also fetches the plugins, and `--branch` gives you the code of a released version (in x.x.x format). Without `--branch` you get unreleased code, which may have bugs:
 
 ```sh
-git clone https://github.com/mitre/caldera.git --recursive --branch x.x.x
+git clone https://github.com/apache/caldera.git --recursive --branch x.x.x
 ```
 
-Once the clone completes, we can jump in to the new `caldera` directory:
+Then go to the top directory of the package or of the clone:
 
 ```sh
-cd caldera
+cd caldera   # source package: cd apache-caldera-x.x.x-incubating
 ```
 
 Next, install the pip requirements. We recommend a Python virtual environment for them (`python3 -m venv .calderavenv`, then `source .calderavenv/bin/activate`):
@@ -108,16 +110,16 @@ Without `--build`, a Git clone keeps showing the web interface that was built la
 
 Caldera can be installed and run in a Docker container.
 
-Start by cloning the Caldera repository recursively, passing the desired version/release in x.x.x format:
+Start by [getting a release](#get-a-release) with its plugins, or clone the Git repository in that version:
 
 ```sh
-git clone https://github.com/mitre/caldera.git --recursive --branch x.x.x
+git clone https://github.com/apache/caldera.git --recursive --branch x.x.x
 ```
 
-Next, build the docker image, changing the image tag as desired.
+Next, build the docker image in the top directory of the package or of the clone, changing the image tag as desired.
 
 ```sh
-cd caldera
+cd caldera   # source package: cd apache-caldera-x.x.x-incubating
 docker build . -t caldera:server
 ```
 
@@ -149,10 +151,10 @@ It is possible to use pip to install Caldera on a server without internet access
 
 To minimize issues with this approach, the internet machine's platform and Python version should match the offline server: the same operating system in the same version, and the same version of Python.
 
-Run the following commands on the machine with internet access. These commands will clone the Caldera repository recursively (passing the desired version/release in x.x.x format) and download the dependencies using pip:
+Run the following commands on the machine with internet access. The first one clones the Caldera repository with its plugins, in the version x.x.x. Leave it out if you have [a release](#get-a-release) with its plugins, and name its directory `caldera`. The others download the dependencies using pip:
 
 ```sh
-git clone https://github.com/mitre/caldera.git --recursive --branch x.x.x
+git clone https://github.com/apache/caldera.git --recursive --branch x.x.x
 mkdir caldera/python_deps
 pip3 download -r caldera/requirements.txt -r caldera/plugins/fieldmanual/requirements.txt -r caldera/plugins/training/requirements.txt lxml==6.2.1 --dest caldera/python_deps
 ```
