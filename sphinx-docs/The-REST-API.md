@@ -165,16 +165,16 @@ plugins with 404. The table has the new request for each older one:
 | DELETE `operations`, `abilities`, `adversaries` | DELETE `/operations/{id}`<br>DELETE `/abilities/{id}`<br>DELETE `/adversaries/{id}` | |
 | PUT `agents` with a `paw` | PATCH `/agents/{paw}` | |
 | PUT `agents` without a `paw` | PATCH `/config/agents` | `untrusted` is now `untrusted_timer`. `bootstrap_abilities` and `deadman_abilities` are lists. |
-| PUT `abilities` | POST `/abilities`<br>PATCH `/abilities/{id}` | The ID is `ability_id`. A list of `executors` stands in place of `platforms`. `code` is kept as you send it: send the text, not the name of a payload. |
+| PUT `abilities` | POST `/abilities`<br>PATCH `/abilities/{id}` | The ID is `ability_id`. A list of `executors` stands in place of `platforms`, and the `cleanup` of each is a list. `code` is kept as you send it: send the text, not the name of a payload. |
 | PUT `adversaries` | POST `/adversaries`<br>PATCH `/adversaries/{id}` | The ID is `adversary_id`. `atomic_ordering` is a list of ability IDs or [steps](Adversary-Profile-Steps.md). |
 | PUT `sources`, `objectives` | POST `/sources`<br>PATCH `/sources/{id}`<br>POST `/objectives`<br>PATCH `/objectives/{id}` | The older request took out the facts and rules of a source that it did not name. PUT `/sources/{id}` does that too. |
 | PUT `planners` | PATCH `/planners/{id}` | The ID, not the name. |
 | PUT `operations` | POST `/operations` | See [Operations](#operations). Without a value, `auto_close` and `use_learning_parsers` are now on. |
 | POST `operation` | PATCH `/operations/{id}` | `autonomous` sets the value. The older request switched it. |
-| PUT `schedule` | POST `/schedules` | `schedule` is a cron line such as `5 4 * * *`. `task` holds the operation. |
+| PUT `schedule` | POST `/schedules` | `schedule` is a cron line such as `5 4 * * *`. `task` holds the operation. An ID in it that does not exist is an error. |
 | POST `link` | GET `/operations/{id}/potential-links`<br>for one agent GET `/operations/{id}/potential-links/{paw}` | The answer is the bare list. |
-| PUT `link`, `manual_command` | POST `/operations/{id}/potential-links` | The command stands inside `executor`, as plain text. |
-| PUT `chain` | PATCH `/operations/{id}/links/{link_id}`<br>without an operation PATCH `/agents/{paw}/links/{link_id}` | The command is plain text, not base64. |
+| PUT `link`, `manual_command` | POST `/operations/{id}/potential-links` | The command stands inside `executor`, as plain text. The agent has to be in the operation. While the operation is paused, the answer comes only when it goes on. |
+| PUT `chain` | PATCH `/operations/{id}/links/{link_id}`<br>without an operation PATCH `/agents/{paw}/links/{link_id}` | The command is plain text, not base64. A command that the agent already has cannot be changed. |
 | POST `result` | GET `/operations/{id}/links/{link_id}/result`<br>without an operation GET `/agents/{paw}/links/{link_id}/result` | The field is `result`, not `output`. |
 | POST `task` | POST `/agents/{paw}/links` | See [Agents](#agents). |
 | POST `operation_report` | POST `/operations/{id}/report`<br>for the `format` `event-logs` POST `/operations/{id}/event-logs` | `enable_agent_output` stands in place of `agent_output`. |
@@ -182,7 +182,7 @@ plugins with 404. The table has the new request for each older one:
 | POST `agent_configuration` | GET `/deploy_commands`<br>for one ability GET `/deploy_commands/{ability_id}` | Without an ability, only those that the setting `deployments` names. |
 | POST `configuration` | PATCH `/config/main`<br>to turn on a plugin PATCH `/plugins/{name}` | For a plugin, send `{"enabled": true}`. |
 | POST `exfil_files` | GET `/exfil_files` | See [Files](#files). |
-| POST `abilities`, `adversaries`, `agents`, `objectives`, `obfuscators`, `operations`, `planners`, `plugins`, `schedules`, `sources`; GET `/api/<name>` | GET `/<name>`<br>for one object GET `/<name>/{id}` | No filter by a field. An adversary has the IDs of its abilities and its objective. Nothing replaces `data_encoders`. |
+| POST `abilities`, `adversaries`, `agents`, `objectives`, `obfuscators`, `operations`, `planners`, `plugins`, `schedules`, `sources`; GET `/api/<name>` | GET `/<name>`<br>for one object GET `/<name>/{id}` | The ID of an agent is its `paw`, that of an obfuscator or a plugin its `name`. There is no filter by a field. An adversary has the IDs of its abilities and its objective. Nothing replaces `data_encoders`. |
 | The list `humans` or `workflows` | GET `/plugins/human/humans`<br>GET `/plugins/human/workflows` | |
 | The list `sessions` | GET `/plugins/manx/sessions` | The answer has the list in `sessions`. |
 | The list `processtrees` | GET `/plugins/response/processtrees` | |
