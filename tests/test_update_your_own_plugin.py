@@ -26,6 +26,7 @@ from app.objects.c_plugin import Plugin
 from app.objects.c_schedule import Schedule
 from app.objects.secondclass.c_link import Link
 from app.service.auth_svc import check_authorization
+from app.utility import older_interface
 from plugins.fieldmanual.tests.core import CALDERA, PLUGIN, Core
 
 FOLDER = PLUGIN / 'sphinx-docs'
@@ -130,7 +131,7 @@ def test_both_pages_name_the_same_requests_that_still_read():
 
 async def test_the_older_api_reads_what_the_page_names_and_answers_410_to_the_rest(core):
     """Every request that 5.3.0 had, and each kind of object with every method"""
-    kinds = {*RELEASE['kinds'], *_what_still_reads()}
+    kinds = {*RELEASE['kinds'], *older_interface.READS}
     requests = {*(tuple(action.split(' ')) for action in RELEASE['actions']), *((method, kind) for method in ('GET', 'POST', 'PUT', 'DELETE') for kind in kinds)}
     assert len(requests) >= 50
     answers = {request: (await core.ask(request[0], '/api/rest', json=dict(index=request[1], link_id='x')))[0] for request in requests}
@@ -157,6 +158,7 @@ def test_each_function_of_the_older_api_is_there_and_so_is_what_takes_its_place(
     owners = {**core.services, 'self': core.services['data_svc'], 'Link': Link, 'agent': Agent, 'operation': Operation, 'planner': Planner, 'ability': Ability}
     rows = table('Function of `rest_svc`')
     assert len(rows) == len({old for old, _ in rows}) >= 19
+    assert {name for old, _ in rows for name in code(old)} == older_interface.FUNCTIONS.keys()
     asked = 0
     for old, new in rows:
         assert inspect.iscoroutinefunction(getattr(core.services['rest_svc'], *code(old))), old
