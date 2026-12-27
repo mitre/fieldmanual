@@ -151,7 +151,7 @@ curl -X POST -H "file:wifi.sh" http://localhost:8888/file/download > wifi.sh
 ## From the older API to this one
 
 Up to version 5.3.0 there was an older API beside this one. Its addresses are gone. They answer with status 410, and those of
-plugins with 404. The table has the new request for each older one:
+plugins with 404. Only a few addresses of plugins stay the same. The table has the new request for each older one:
 
 - The first column has the method and the `index` of a request to `/api/rest`, or a whole address.
 - All new addresses start with `/api/v2`. Their fields are described at `/api/docs`.
@@ -192,5 +192,7 @@ plugins with 404. The table has the new request for each older one:
 | POST `/plugin/access/exploit` | POST `/agents/{paw}/links` | See [Agents](#agents). |
 | `/plugin/human/api` | POST `/plugins/human/humans`<br>for `load_human` GET `/plugins/human/humans` | Without the field `index`. The list has all humans. |
 | POST `/plugin/manx/sessions` | GET `/plugins/manx/sessions` | |
+| `/plugin/training/solution-guides/<rest>`<br>`/plugin/training/assets/<rest>`<br>`/plugin/fieldmanual/gui` | The same address | The solution guides and the pictures of the Training plugin, and the page that opens this manual, are not below `/api/v2`. |
+| Any other page `/plugin/<name>/gui` | A page of the web interface | |
 | `/plugin/responder/<rest>` | `/plugins/response/<rest>` | |
-| Any other `/plugin/<name>/<rest>` | `/plugins/<name>/<rest>` | A page `/plugin/<name>/gui` is now a page of the web interface. |
+| Any other `/plugin/<name>/<rest>` | `/plugins/<name>/<rest>` | |

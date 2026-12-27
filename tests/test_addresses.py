@@ -27,9 +27,9 @@ AT_SERVER = re.compile(r"""(?:localhost|127\.0\.0\.1|0\.0\.0\.0|server_ip|//[\w.
 NO_SLASH = re.compile(r"""(?<=['"`])(?:api|plugin|file)/%s""" % REST)  # a text can lack the first slash
 CALL = re.compile(r"""\$api\s*\.(\w+)\(\s*['"`]|\b(GET|POST|PUT|PATCH|DELETE)`? `?(?=/)|curl .*?(?:-X|--request) (\w+) .*?(?=/%s/)""" % KNOWN)
 FILLED_IN = re.compile(r'[$#]?\{[^{}]*\}|%s|\$\w+|<[\w-]+>')
-STAYS = ('/plugin/training/assets', '/plugin/training/solution-guides/')  # files, and pages that a person opens
 SERVED, IS_OLD, LOST = 'something answers', 'an old address', 'nothing answers'
 PAGE, HEADING = 'sphinx-docs/The-REST-API.md', '\n## From the older API to this one\n'
+SAME, IS_A_PAGE = 'The same address', 'A page of the web interface'  # what a row of the table has in place of a new address
 RELEASE = json.loads((CALDERA / 'tests' / 'api' / 'v2' / 'old_api_routes.json').read_text(encoding='utf-8'))  # what the older API had
 
 
@@ -72,11 +72,14 @@ async def judge(core, method, address):
     if OLD.match(address):
         return IS_OLD
     address = FILLED_IN.sub('x', address)
-    matches = [await core.app.router.resolve(make_mocked_request(way, address)) for way in ([method] if method else METHODS)]
-    resources = {match.route.resource for match in matches if match.http_exception is None}
-    if any(resource.canonical != '/{tail}' for resource in resources) or address in _routes_in_the_text():
+    if await _has_a_route(core, method, address) or address in _routes_in_the_text():
         return SERVED
-    return SERVED if re.match(r'/docs/[\w-]+\.html$', address) and _is_a_page(address) else LOST  # /{tail} answers whatever is asked
+    return SERVED if re.match(r'/docs/[\w-]+\.html$', address) and _is_a_page(address) else LOST
+
+
+async def _has_a_route(core, method, address):
+    matches = [await core.app.router.resolve(make_mocked_request(way, address)) for way in ([method] if method else METHODS)]
+    return any(match.http_exception is None and match.route.resource.canonical != '/{tail}' for match in matches)  # that one answers whatever is asked
 
 
 def _is_a_page(address):
@@ -161,22 +164,40 @@ def test_the_table_has_every_request_of_the_older_api():
     assert [address for address in gone if not any('`%s`' % address in row for row in rows)] == []
 
 
-async def test_the_table_leads_from_every_older_address_of_a_plugin_to_its_new_one(core):
-    """The rows for single addresses come first, the last one is for all others."""
-    rows = [(_requests(old), _requests(new)) for old, new, _ in _table() if '`/plugin/' in old]
-    assert rows[-1] == ([('', '/plugin/<name>/<rest>')], [('', '/plugins/<name>/<rest>')])
+def _fits(old, address):
+    """Whether an address of the first column means this one. What `<rest>` stands for can be missing: a folder with files has none in the list."""
+    return re.fullmatch(re.sub('<name>', '[^/]+', re.sub('/<rest>$', '(/.+)?', old)), address)
+
+
+async def _stays(core, plugin, method, address):
+    """Whether the plugin still has an older address. The program tells it for a plugin that `core` does not start."""
+    if plugin in plugins_to_start():
+        return await _has_a_route(core, method, FILLED_IN.sub('x', address))
+    folder = CALDERA / 'plugins' / plugin
+    return any(address in file.read_text(encoding='utf-8').replace('{name}', plugin) for file in (folder / 'hook.py', *folder.glob('app/**/*.py')))
+
+
+async def test_the_table_is_true_for_every_older_address_of_a_plugin(core):
+    """The first row that fits an address counts. It has the new address, or it says that the address stays or that a page took its place."""
+    rows = [(*request, new) for old, new, _ in _table() for request in _requests(old) if request[1].startswith('/plugin/')]
+    assert rows[-1] == ('', '/plugin/<name>/<rest>', '`/plugins/<name>/<rest>`')
     wrong, asked = {}, 0
     for plugin, routes in RELEASE['plugins'].items():
-        for route in routes:
-            method, address = route.split(' ')
-            if not address.startswith('/plugin/') or address.endswith('/gui') or address.startswith(STAYS) or plugin == PLUGIN.name:
+        for method, address in (route.split(' ') for route in routes):
+            if not address.startswith('/plugin/'):
                 continue
             asked += 1
             _, name, rest = address.strip('/').split('/', 2)
-            row = next(new for ((only, old),), new in rows if only in ('', method) and re.fullmatch(re.sub(r'<\w+>', '.+', old), address))
-            for way, new in row:
-                new = API + new.replace('<name>', name).replace('<rest>', rest)
-                if await judge(core, way or method.replace('*', '') or None, new) != SERVED:
-                    wrong[route] = way, new
-    assert asked >= 25
+            way = method.replace('*', '') or None
+            says = next(new for only, old, new in rows if only in ('', way) and _fits(old, address))
+            requests = [(only or way, API + new.replace('<name>', name).replace('<rest>', rest)) for only, new in _requests(says)]
+            if await _stays(core, plugin, way, address):
+                right = says == SAME
+            elif says == IS_A_PAGE:
+                right = rest == 'gui' and any((CALDERA / 'plugins' / plugin / 'gui' / 'views').glob('*.vue'))
+            else:
+                right = requests and all([await judge(core, *request) == SERVED for request in requests])
+            if not right:
+                wrong[method, address] = says
+    assert asked >= 45
     assert wrong == {}
