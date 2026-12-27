@@ -33,7 +33,8 @@ async def enable(services):
     pass
 ```
 
-The name should always be a single word, the description a phrase, and the address should be None, unless your plugin exposes new GUI pages. Our example plugin will be called "abilities".
+The name should always be a single word, the description a phrase, and the address should be None: only a plugin with an
+[older page](#making-it-visual) needs one. Our example plugin will be called "abilities".
 
 ## The _enable_ function
 
@@ -45,7 +46,10 @@ Core services can be found in the app/service directory.
 
 ## Writing the code
 
-Now it's time to fill in your own enable function. Let's start by appending a new REST API endpoint to the server. When this endpoint is hit, we will direct the request to a new class (AbilityFetcher) and function (get_abilities). The full hook.py file now looks like:
+Now it's time to fill in your own enable function. Let's start by appending a new REST API endpoint to the server. The address of
+an endpoint starts with `/api/v2/plugins/` and the name of the plugin's directory. Caldera answers there only to a user, so the
+plugin does not check the login itself. When this endpoint is hit, we will direct the request to a new class (AbilityFetcher) and
+function (get_abilities). The full hook.py file now looks like:
 ```python
 from aiohttp import web
 
@@ -57,85 +61,77 @@ address = None
 async def enable(services):
     app = services.get('app_svc').application
     fetcher = AbilityFetcher(services)
-    app.router.add_route('*', '/get/abilities', fetcher.get_abilities)
+    app.router.add_route('GET', '/api/v2/plugins/abilities/list', fetcher.get_abilities)
 
 
 class AbilityFetcher:
 
     def __init__(self, services):
-        self.services = services
+        self.auth_svc = services.get('auth_svc')
+        self.data_svc = services.get('data_svc')
 
     async def get_abilities(self, request):
-        abilities = await self.services.get('data_svc').locate('abilities')
+        access = tuple(await self.auth_svc.get_permissions(request))
+        abilities = await self.data_svc.locate('abilities', match=dict(access=access))
         return web.json_response(dict(abilities=[a.display for a in abilities]))
 ```
 
-Now that our enable function is filled in, let's stop Caldera, add `abilities` to the `plugins` list in the `conf/local.yml` file and start Caldera again. Once running, in a browser or via cURL, navigate to 127.0.0.1:8888/get/abilities. If all worked, you should get a JSON response back, with all the abilities within Caldera. 
+The function asks only for the abilities that the user may see. Do the same with everything that belongs to the red or to the
+blue team.
+
+Now that our enable function is filled in, let's stop Caldera, add `abilities` to the `plugins` list in the `conf/local.yml` file and start Caldera again. Once running, log in and navigate to 127.0.0.1:8888/api/v2/plugins/abilities/list in the same browser, or use cURL with your [API key](The-REST-API.md):
+```bash
+curl -H "KEY:$API_KEY" http://localhost:8888/api/v2/plugins/abilities/list
+```
+If all worked, you should get a JSON response back, with all the abilities that you may see.
 
 ## Making it visual
 
-Now we have a usable plugin, but we want to make it more visually appealing. 
+Now we have a usable plugin, but we want to make it more visually appealing.
 
-Start by creating a "templates" directory inside your plugin directory (abilities). Inside the templates directory, create a new file called abilities.html. Ensure the content looks like:
-```html
-<div id="abilities-new-section" class="section-profile">
-    <div class="row">
-        <div class="topleft duk-icon"><img onclick="removeSection('abilities-new-section')" src="/gui/img/x.png"></div>
-        <div class="column section-border" style="flex:25%;text-align:left;padding:15px;">
-            <h1 style="font-size:70px;margin-top:-20px;">Abilities</h1>
-        </div>
-        <div class="column" style="flex:75%;padding:15px;text-align: left">
-            <div>
-                {% for a in abilities %}
-                    <pre style="color:grey">{{ a }}</pre>
-                    <hr>
-                {% endfor %}
-            </div>
-        </div>
-    </div>
-</div>
+The pages of the web interface are Vue components. The page of a plugin is the file `gui/views/<name>.vue`, with the name of the
+plugin's directory. Start by creating a "gui" directory inside your plugin directory (abilities), and in it a "views" directory.
+There, create a new file called abilities.vue. Ensure the content looks like:
+```vue
+<script setup>
+import { inject, onMounted, ref } from "vue";
+
+const $api = inject("$api");
+const abilities = ref([]);
+
+onMounted(async () => {
+  const response = await $api.get("/api/v2/plugins/abilities/list");
+  abilities.value = response.data.abilities;
+});
+</script>
+
+<template lang="pug">
+.content
+  h2 Abilities
+  table.table.is-fullwidth
+    thead
+      tr
+        th Name
+        th Tactic
+        th Description
+    tbody
+      tr(v-for="ability in abilities" :key="ability.ability_id")
+        td {{ ability.name }}
+        td {{ ability.tactic }}
+        td {{ ability.description }}
+</template>
 ```
 
-Then, back in your hook.py file, let's fill in the address variable and ensure we return the new abilities.html page when a user requests 127.0.0.1:8888/plugin/abilities/gui. Here is the full hook.py:
+The page asks the endpoint of the plugin; the browser sends the login of the user with it. The hook.py file stays as it is.
 
-```python
-from aiohttp_jinja2 import template, web
+Stop Caldera and start it once with `--build`, because the pages of all plugins are built into the web interface. Do this
+again after each change of the page. Then log in.
 
-from app.service.auth_svc import check_authorization
+You should see "abilities" under "Plugins" in the side menu. Click it to open the page.
 
-name = 'Abilities'
-description = 'A sample plugin for demonstration purposes'
-address = '/plugin/abilities/gui'
-
-
-async def enable(services):
-    app = services.get('app_svc').application
-    fetcher = AbilityFetcher(services)
-    app.router.add_route('*', '/plugin/abilities/gui', fetcher.splash)
-    app.router.add_route('GET', '/get/abilities', fetcher.get_abilities)
-
-
-class AbilityFetcher:
-    def __init__(self, services):
-        self.services = services
-        self.auth_svc = services.get('auth_svc')
-
-    async def get_abilities(self, request):
-        abilities = await self.services.get('data_svc').locate('abilities')
-        return web.json_response(dict(abilities=[a.display for a in abilities]))
-
-    @check_authorization
-    @template('abilities.html')
-    async def splash(self, request):
-        abilities = await self.services.get('data_svc').locate('abilities')
-        return(dict(abilities=[a.display for a in abilities]))
-
-```
-Restart Caldera and log in. 
-
-You should see "abilities" under "Plugins" in the side menu. Click it to open the new abilities.html page you created. A note above the page says that it uses the legacy plugin interface.
-
-For a page of the current web interface, write a Vue component `gui/views/abilities.vue` in the plugin instead of the template. The file has the name of the plugin's directory. Then start the server once with `--build`, because the pages of all plugins are built into the web interface.
+A plugin can still have an older page, which it makes itself, for example from a template. Without a file in `gui/views`, the web
+interface shows what the plugin answers at `/plugin/<name>/gui`, with a note above it that the page uses the legacy plugin
+interface. Such an address is outside `/api/v2`, so there the plugin checks the login itself.
 
 ## Turning the plugin on and off while Caldera runs
 
