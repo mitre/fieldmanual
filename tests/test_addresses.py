@@ -1,5 +1,5 @@
-"""Every address of Caldera in the manual and in the files of this plugin is one of today, and something answers there. Only the table of the
-older API names addresses that are gone, and it has the new one for each.
+"""Every address of Caldera in the manual and in the files of this plugin is one of today, and something answers there. Only the part about the
+older API names addresses that are gone, and it has the new one for each. So does a table for somebody who has a plugin (UPDATE), in its last cell.
 
 The tests find the files, the addresses in them and the routes by themselves. They do not see an address that is put together from parts."""
 import json
@@ -15,7 +15,7 @@ from plugins.fieldmanual.tests.core import CALDERA, PLUGIN, Core, plugins_to_sta
 FEWEST_ADDRESSES = 40  # so many are there. A few less: the search below does not see them any more
 LEFT_OUT = ('tests/', 'sphinx-docs/_build/', 'sphinx-docs/_generated/', 'sphinx-docs/plugins/')  # the tests, and what the build makes
 API, METHODS = '/api/v2', ('GET', 'POST', 'PUT', 'PATCH', 'DELETE')
-OF_PEOPLE = re.compile(r'%s/plugins/abilities/|/plugin/<name>/gui$' % API)  # the plugin that the reader writes, see test_example_plugin.py
+OF_PEOPLE = re.compile(r'%s/plugins/(abilities/|<name>$)|/plugin/<name>(/gui)?$' % API)  # the plugin that the reader writes, see test_example_plugin.py
 OUTSIDE = {hook.address: 'opens the manual, which is the same for everybody'}  # the only one of its kind that is left
 PLACES = {API, '/docs'}  # where other addresses are
 OLD = re.compile(r'/(plugin|file/download_exfil|api(?!/(v2|docs)(/|$)))(/|$)')
@@ -29,6 +29,7 @@ CALL = re.compile(r"""\$api\s*\.(\w+)\(\s*['"`]|\b(GET|POST|PUT|PATCH|DELETE)`? 
 FILLED_IN = re.compile(r'[$#]?\{[^{}]*\}|%s|\$\w+|<[\w-]+>')
 SERVED, IS_OLD, LOST = 'something answers', 'an old address', 'nothing answers'
 PAGE, HEADING = 'sphinx-docs/The-REST-API.md', '\n## From the older API to this one\n'
+UPDATE = 'sphinx-docs/Update-Your-Own-Plugin.md'  # what its tables say about older addresses: test_update_your_own_plugin.py
 SAME, IS_A_PAGE = 'The same address', 'A page of the web interface'  # what a row of the table has in place of a new address
 RELEASE = json.loads((CALDERA / 'tests' / 'api' / 'v2' / 'old_api_routes.json').read_text(encoding='utf-8'))  # what the older API had
 
@@ -40,7 +41,7 @@ async def core(aiohttp_client, monkeypatch, tmp_path):
 
 
 def read_files():
-    """{path: text}, without the table of the older API."""
+    """{path: text}, without the part about the older API, and of the tables for somebody who has a plugin only the last cell."""
     files = {}
     for path in sorted(PLUGIN.rglob('*')):
         name = path.relative_to(PLUGIN).as_posix()
@@ -51,6 +52,8 @@ def read_files():
                 continue  # a picture or a film
     files[PAGE], heading, _ = files[PAGE].partition(HEADING)
     assert heading
+    files[UPDATE], tables = re.subn(r'^\|.*\|(.*)\|$', r'\1', files[UPDATE], flags=re.M)
+    assert tables
     return files
 
 

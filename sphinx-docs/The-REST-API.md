@@ -150,8 +150,14 @@ curl -X POST -H "file:wifi.sh" http://localhost:8888/file/download > wifi.sh
 
 ## From the older API to this one
 
-Up to version 5.3.0 there was an older API beside this one. Its addresses are gone. They answer with status 410, and those of
-plugins with 404. Only a few addresses of plugins stay the same. The table has the new request for each older one:
+Up to version 5.3.0 there was an older API beside this one. It takes no more changes: its addresses answer with status 410, and
+those of Caldera's own plugins with 404. Only a few addresses of these plugins stay the same.
+
+One part still reads, so that older plugins of other people have time to change: POST `/api/rest` with the `index` `abilities`,
+`adversaries`, `agents`, `exfil_files`, `objectives`, `obfuscators`, `operations`, `planners`, `plugins`, `result`, `schedules` or
+`sources`. All of it goes in the next release. For a plugin of your own, see [Update your own plugin for 5.4.0](Update-Your-Own-Plugin.md).
+
+The table has the new request for each older one:
 
 - The first column has the method and the `index` of a request to `/api/rest`, or a whole address.
 - All new addresses start with `/api/v2`. Their fields are described at `/api/docs`.
@@ -193,6 +199,6 @@ plugins with 404. Only a few addresses of plugins stay the same. The table has t
 | `/plugin/human/api` | POST `/plugins/human/humans`<br>for `load_human` GET `/plugins/human/humans` | Without the field `index`. The list has all humans. |
 | POST `/plugin/manx/sessions` | GET `/plugins/manx/sessions` | The answer has the list in `sessions`. |
 | `/plugin/training/solution-guides/<rest>`<br>`/plugin/training/assets/<rest>`<br>`/plugin/fieldmanual/gui` | The same address | The solution guides and the pictures of the Training plugin, and the page that opens this manual, are not below `/api/v2`. |
-| Any other page `/plugin/<name>/gui` | A page of the web interface | |
+| Any other page `/plugin/<name>/gui` | A page of the web interface | A plugin of your own keeps its page. |
 | `/plugin/responder/<rest>` | `/plugins/response/<rest>` | |
 | Any other `/plugin/<name>/<rest>` | `/plugins/<name>/<rest>` | |

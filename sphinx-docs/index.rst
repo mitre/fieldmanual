@@ -77,6 +77,7 @@ plugins, or new tools that interface with the Caldera server.
 
    The-REST-API.md
    How-to-Build-Plugins.md
+   Update-Your-Own-Plugin.md
    How-to-Build-Planners.md
    How-to-Build-Agents.md
 

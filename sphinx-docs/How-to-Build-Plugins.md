@@ -20,6 +20,8 @@ consider trying out [Skeleton](https://github.com/mitre/skeleton)
 Skeleton will generate a new plugin directory that contains all the standard
 boilerplate. 
 
+Do you have a plugin that was written for Caldera 5.3.0? See [Update your own plugin for 5.4.0](Update-Your-Own-Plugin.md).
+
 ## Creating the structure
 
 Start by creating a new directory called "abilities" in Caldera's plugins directory. In this directory, create a hook.py file and ensure it looks like this:
