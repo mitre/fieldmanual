@@ -148,6 +148,22 @@ async def test_every_new_request_of_the_table_is_there(core):
     assert [request for request in asked if await judge(core, *request) != SERVED] == []
 
 
+async def test_a_row_names_the_list_that_stands_inside_an_object(core):
+    """A script that got the list itself has to know where it is now. Other changes of an answer are not seen: no file here tells what the older API answered."""
+    asked, silent = 0, {}
+    for old, new, different in _table():
+        for method, address in _requests(new):
+            if method != 'GET' or FILLED_IN.search(address) or API + address in _routes_in_the_text():
+                continue
+            status, answer = await core.ask(method, API + address)
+            assert status == 200, address
+            asked += 1
+            if isinstance(answer, dict) and [type(value) for value in answer.values()] == [list] and not set(answer) <= set(_names(different)):
+                silent[old] = answer.keys()
+    assert asked >= 5
+    assert silent == {}
+
+
 def test_the_table_has_every_request_of_the_older_api():
     """A row names the method and the index of a request, or its address. What is a list has a row with all lists."""
     rows = [old for old, *_ in _table()]

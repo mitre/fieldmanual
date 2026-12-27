@@ -251,7 +251,7 @@ The human runs in a python virtual environment to ensure there are no package co
 
 ## Training
 
-This plugin allows a user to gain a "Red Certificate" which proves their ability to use Caldera. This is the first of several certificates planned in the future. The plugin takes you through a capture-the-flag style certification course, covering all parts Caldera.
+This plugin allows a user to gain a "Red Certificate" and a "Blue Certificate" which prove their ability to use Caldera. The plugin takes you through a capture-the-flag style certification course, covering all parts Caldera.
 
 ## Access
 

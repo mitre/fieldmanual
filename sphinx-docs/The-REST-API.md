@@ -112,7 +112,7 @@ curl -H "KEY:$API_KEY" http://localhost:8888/api/v2/exfil_files
 curl -H "KEY:$API_KEY" 'http://localhost:8888/api/v2/exfil_files?operation_id=$operation_id'
 ```
 
-Download one of them. Its address has the names that lead to it in the list, mostly the agent, the operation and the file.
+Download one of them. Its address has the names that lead to it in the list, mostly the agent, the operation and the file. Write `%20` for a space in a name.
 ```bash
 curl -H "KEY:$API_KEY" 'http://localhost:8888/api/v2/exfil_files/$agent/$operation/$file' > file.txt
 ```
@@ -137,7 +137,7 @@ curl -F 'data=@path/to/file' --header "X-Request-Id:`hostname`-#{paw}" http://lo
 
 ### /file/download
 
-Files can be downloaded from Caldera through the /file/download endpoint. This endpoint requires an HTTP header called "file" with the file name as the value. When a file is requested, Caldera will look inside its own payload directory (`data/payloads`) and those of the enabled plugins until it finds a file matching the name.
+Files can be downloaded from Caldera through the /file/download endpoint. This endpoint requires an HTTP header called "file" with the file name as the value. When a file is requested, Caldera will look inside the payload directories of the enabled plugins first, and then inside its own (`data/payloads`), until it finds a file matching the name.
 
 Files can also be downloaded indirectly through the [payload block of an ability](Learning-the-terminology.md).
 
@@ -191,7 +191,7 @@ plugins with 404. Only a few addresses of plugins stay the same. The table has t
 | POST `/file/upload` with the header `Directory` | POST `/payloads` | See [Files](#files). |
 | POST `/plugin/access/exploit` | POST `/agents/{paw}/links` | See [Agents](#agents). |
 | `/plugin/human/api` | POST `/plugins/human/humans`<br>for `load_human` GET `/plugins/human/humans` | Without the field `index`. The list has all humans. |
-| POST `/plugin/manx/sessions` | GET `/plugins/manx/sessions` | |
+| POST `/plugin/manx/sessions` | GET `/plugins/manx/sessions` | The answer has the list in `sessions`. |
 | `/plugin/training/solution-guides/<rest>`<br>`/plugin/training/assets/<rest>`<br>`/plugin/fieldmanual/gui` | The same address | The solution guides and the pictures of the Training plugin, and the page that opens this manual, are not below `/api/v2`. |
 | Any other page `/plugin/<name>/gui` | A page of the web interface | |
 | `/plugin/responder/<rest>` | `/plugins/response/<rest>` | |
