@@ -226,7 +226,7 @@ To start an operation, click **New Operation** on the **Operations** page. It ha
 * **Autonomous**: Run autonomously or manually. Manual mode will ask the operator to approve or discard each command.
 * **Planner**: You can select which logic library - or planner - you would like to use.
 * **Fact Source**: You can attach a source of facts to an operation. This means the operation will start with "pre-knowledge" of the facts, which it can use to fill in variables inside the abilities.
-* **Obfuscators**: Select an obfuscator to encode each command with, before they are sent to the agents.
+* **Obfuscators**: Select an obfuscator to encode the command of each step with, before it is sent to the agents. A step that the obfuscator cannot change, for example because it does not know the shell, is left out, and the operation shows the reason. Clean-up commands, a command that you type, and a waiting command that you change are sent as they are.
 * **Jitter**: Agents normally check in with Caldera every 60 seconds. Once they realize they are part of an active operation, agents will start checking in according to the jitter time, which is by default 2/8. This fraction tells the agents that they should pause between 2 and 8 seconds (picked at random each time an agent checks in) before using the next ability. 
 * **Visibility**: How visible should the operation be to the defense. An operation from the web interface starts with 51, and one from a request that does not name it with 50. Each ability starts with 50. An ability that an [adjustment](#fact-source-adjustments) puts above the visibility of the operation will be skipped. The window does not show this option; only a request to the REST API can set another value.
 
