@@ -80,6 +80,30 @@ Once started, log in to http://localhost:8888 as the user `red` with the passwor
 
 To learn how to use Caldera, navigate to the Training plugin and complete the capture-the-flag style course.
 
+## Updating
+
+The `README.md` of the new version has the complete steps, under "Update an installation". In short:
+
+1. Stop the server and keep a copy of the whole `caldera` directory. An older version may not be able to read what a newer one has saved, so the copy is your way back.
+1. Get the new version. A new source package goes into a directory of its own; fetch its plugins and copy your `conf` and `data` directories into it, as its `README.md` says. In a Git clone, run this with the new version for x.x.x. The first line sets your changes to Caldera's own files aside (the `README.md` says how to bring them back), and the last one updates the plugins:
+   ```sh
+   git stash && git submodule foreach 'git stash'
+   git fetch https://github.com/apache/caldera.git tag x.x.x
+   git checkout x.x.x
+   git submodule update --init --recursive
+   ```
+1. In your virtual environment, install the packages again with all `pip3 install` commands of the [installation](#step-by-step-explanation).
+1. Check the result with the doctor:
+   ```sh
+   python3 -B -m app.utility.doctor
+   ```
+   No line may start with `[FAIL]`, except the one of `web-ui`, which the next step puts right. A `[WARN]` line about the `requirements.txt` of fieldmanual, training or debrief means that packages of this plugin are missing or in the wrong version; only `svglib` is optional.
+1. Start the server with `--build`.
+
+With old packages, the server can stop at once, or start without some functions. For example, when AsyncSSH is too old, the log says `Error starting SSH server` and there is no [SSH tunnel](C2-Tunneling.md). After about 45 seconds, the agents that use the tunnel then contact the address of the server directly, in plain HTTP if it starts with `http://`. They also do this after three failed contacts while the server is away, as in an update, and do not go back to the tunnel by themselves: start them again.
+
+Without `--build`, a Git clone keeps showing the web interface that was built last. A new source package then has no web interface.
+
 ## Docker Deployment
 
 Caldera can be installed and run in a Docker container.
