@@ -1,0 +1,6 @@
+/* The theme keeps each cell on one line, so a table with sentences would be several windows wide */
+.rst-content .wy-table-responsive table.docutils td,
+.rst-content .wy-table-responsive table.docutils th {
+    white-space: normal;
+    padding: 8px 6px;
+}
