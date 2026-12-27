@@ -27,7 +27,7 @@ The YAML configuration file contains all the configuration variables Caldera req
 
 ```yaml
 ability_refresh: 60  # Interval at which ability YAML files will refresh from disk 
-client_max_size_mb: 25  # Largest upload to the older REST API and other addresses outside /api/v2, in megabytes
+client_max_size_mb: 25  # Largest upload to an address outside /api/v2, such as a file from an agent, in megabytes
 api_upload_max_size_mb: 25  # Largest file upload to /api/v2, in megabytes
 api_key_blue: REPLACE_WITH_RANDOM_VALUE  # API key which grants access to Caldera blue
 api_key_red: REPLACE_WITH_RANDOM_VALUE  # API key which grants access to Caldera red
