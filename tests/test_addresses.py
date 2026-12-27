@@ -4,6 +4,7 @@ older API names addresses that are gone, and it has the new one for each.
 The tests find the files, the addresses in them and the routes by themselves. They do not see an address that is put together from parts."""
 import json
 import re
+import shutil
 
 import pytest
 from aiohttp.test_utils import make_mocked_request
@@ -34,7 +35,8 @@ RELEASE = json.loads((CALDERA / 'tests' / 'api' / 'v2' / 'old_api_routes.json').
 
 @pytest.fixture
 async def core(aiohttp_client, monkeypatch, tmp_path):
-    return await Core().start(aiohttp_client, monkeypatch, tmp_path, plugins_to_start())
+    yield await Core().start(aiohttp_client, monkeypatch, tmp_path, plugins_to_start())
+    shutil.rmtree(tmp_path / 'plugins')  # the copies are large
 
 
 def read_files():
@@ -93,7 +95,7 @@ async def test_every_address_is_one_of_today_and_answers(core):
     assert {address: answer for address, answer in found.items() if answer != SERVED} == {}
 
 
-@pytest.mark.parametrize('text, expected', [
+KINDS = [
     ("curl -H \"KEY:$API_KEY\" -X DELETE 'http://localhost:8888/api/v2/agents/$agent_paw'", {('DELETE', '/api/v2/agents/$agent_paw'): SERVED}),
     ("curl -X DELETE 'http://localhost:8888/api/v2/agents'", {('DELETE', '/api/v2/agents'): LOST}),
     ('curl -X POST localhost:8888/plugin/access/abilities', {('POST', '/plugin/access/abilities'): IS_OLD}),
@@ -112,9 +114,12 @@ async def test_every_address_is_one_of_today_and_answers(core):
     ('`GET /api/v2/operations/{id}/links/{link_id}/result`', {('GET', '/api/v2/operations/{id}/links/{link_id}/result'): SERVED}),
     ('the page /docs/Unknown.html, not /docs/The-REST-API.html', {(None, '/docs/Unknown.html'): LOST, (None, '/docs/The-REST-API.html'): SERVED}),
     ('app/api/rest_api.py, data/api/x, https://example.org/plugin/x, /etc/file/x, plugins/api/x, a /api/v2 b', {(None, '/api/v2'): SERVED}),
-])
-async def test_the_search_sees_each_kind_of_address(core, text, expected):
-    assert {address[1:]: await judge(core, *address[1:]) for address in find_addresses({'page.md': text})} == expected
+]
+
+
+async def test_the_search_sees_each_kind_of_address(core):
+    seen = {text: {address[1:]: await judge(core, *address[1:]) for address in find_addresses({'page.md': text})} for text, _ in KINDS}
+    assert seen == dict(KINDS)
 
 
 def _table():
