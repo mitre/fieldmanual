@@ -171,7 +171,7 @@ plugins with 404. Only a few addresses of plugins stay the same. The table has t
 | PUT `planners` | PATCH `/planners/{id}` | The ID, not the name. |
 | PUT `operations` | POST `/operations` | See [Operations](#operations). Without a value, `auto_close` and `use_learning_parsers` are now on. |
 | POST `operation` | PATCH `/operations/{id}` | `autonomous` sets the value. The older request switched it. |
-| PUT `schedule` | POST `/schedules` | `schedule` is a cron line such as `5 4 * * *`. `task` holds the operation. An ID in it that does not exist is an error. |
+| PUT `schedule` | POST `/schedules` | `schedule` is a cron line such as `5 4 * * *`. `task` holds the operation. An adversary, planner or source in it that does not exist is an error. |
 | POST `link` | GET `/operations/{id}/potential-links`<br>for one agent GET `/operations/{id}/potential-links/{paw}` | The answer is the bare list. |
 | PUT `link`, `manual_command` | POST `/operations/{id}/potential-links` | The command stands inside `executor`, as plain text. The agent has to be in the operation. While the operation is paused, the answer comes only when it goes on. |
 | PUT `chain` | PATCH `/operations/{id}/links/{link_id}`<br>without an operation PATCH `/agents/{paw}/links/{link_id}` | The command is plain text, not base64. A command that the agent already has cannot be changed. |
