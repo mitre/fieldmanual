@@ -35,8 +35,9 @@ After the first of these lines two more can follow, with `'NoneType' object has 
 
 ## The older API
 
-Caldera has one API, `/api/v2`. The older one takes no more changes. What only reads still answers in 5.4.0, so that you have time
-to change your plugin. All of it goes in the next release. The log names each plugin that still uses it.
+Caldera has one API, `/api/v2`. The older one takes no more changes. In 5.4.0 it still gives lists and the output of a step, and its
+functions still work, so that you have time to change your plugin. Everything else is gone, also what only reads, such as the report
+of an operation. All of it goes in the next release. The log names each plugin that still uses it.
 
 | Request or function | In 5.4.0 | Use instead |
 |---|---|---|
