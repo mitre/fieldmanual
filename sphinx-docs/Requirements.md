@@ -11,6 +11,49 @@ module may also need an `edge` value and a `target` fact to be provided as argum
 
 See [Relationships](Relationships.md) for more information on relationship `source`, `edge`, and `target` values.
 
+## Available requirements
+
+Stockpile brings eight requirements. To use one, put its name from the table at the end of the module path:
+
+```yaml
+  requirements:
+    - plugins.stockpile.app.requirements.not_exists:
+      - source: remote.host.fqdn
+        edge: has_admin
+```
+
+| Requirement             | The ability only runs if                    | Fields                       |
+| ----------------------- | ------------------------------------------- | ---------------------------- |
+| `basic`                 | the fact has the relationship               | `source`, `edge`, (`target`) |
+| `req_like`              | like `basic`, with a similar target         | `source`, `edge`, (`target`) |
+| `not_exists`            | the fact does not have the relationship     | `source`, `edge`, (`target`) |
+| `paw_provenance`        | this agent found the fact                   | `source`                     |
+| `reachable`             | the fact was linked from this agent's host  | `source`                     |
+| `no_backwards_movement` | the host in the fact has no active agent    | `source`                     |
+| `existential`           | this agent found at least one such fact     | `source`, (`edge`)           |
+| `universal`             | all such facts have the relationship        | `source`, `edge`             |
+
+Fields in brackets are optional. "The fact" is the `source` fact that the command uses. `existential` and `universal`
+look at all `source` facts the agent has found, also when the command does not use them.
+
+One example for each:
+
+- `basic` with `host.user.name`, `has_password` and `host.user.password` only tries a user name with its own password.
+- `req_like` with `remote.host.fqdn`, `has_admin` and `domain.user.name` also accepts `CORP\bob.smith` when the known
+  admin is `CORP\bob`. One value has to start with the other, or contain the same domain and user name.
+- `not_exists` with `remote.host.fqdn` and `has_admin` skips hosts that already have a known admin.
+- `paw_provenance` with `host.file.path` keeps an agent from using file paths that were found on another host.
+- `reachable` with `remote.host.fqdn` only uses hosts that have a relationship found from the agent's own host. The
+  abilities in Stockpile also give an `edge` here, but it is not checked.
+- `no_backwards_movement` with `remote.host.fqdn` skips `db01.corp.local` when there is already an active agent on `DB01`.
+- `existential` with `host.user.name` and `has_password` waits until the agent has found a user with a password.
+- `universal` with `host.user.name` and `has_password` does not run while the agent knows a user without a password. It
+  does run when the agent has not found any user yet.
+
+If an ability has more than one requirement, all of them must be met. They are checked for each combination of facts the
+command could use, so the same ability can run with some facts and be skipped with others. A command that uses no facts
+is not checked.
+
 
 ## Example
 
