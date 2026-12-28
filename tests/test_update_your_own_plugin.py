@@ -155,13 +155,15 @@ async def test_the_script_of_an_older_page_still_asks_it(core):
 
 
 def test_each_function_of_the_older_api_is_there_and_so_is_what_takes_its_place(core):
+    """`core` is the running server. Each row of the table names a function that is still awaited, and what stands beside it is in core too."""
     owners = {**core.services, 'self': core.services['data_svc'], 'Link': Link, 'agent': Agent, 'operation': Operation, 'planner': Planner, 'ability': Ability}
     rows = table('Function of `rest_svc`')
     assert len(rows) == len({old for old, _ in rows}) >= 19
     assert {name for old, _ in rows for name in code(old)} == older_interface.FUNCTIONS.keys()
     asked = 0
     for old, new in rows:
-        assert inspect.iscoroutinefunction(getattr(core.services['rest_svc'], *code(old))), old
+        function = inspect.unwrap(getattr(core.services['rest_svc'], *code(old)))  # core wraps it to name who calls it
+        assert inspect.iscoroutinefunction(function), old
         for owner, name in re.findall(r'\b(\w+)\.(\w+)', ' '.join(code(new))):
             asked += 1
             assert hasattr(owners[owner], name) or re.search(r'\bself\.%s\b' % name, inspect.getsource(owners[owner].__init__)), new  # a value is there once the object is made
