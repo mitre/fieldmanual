@@ -29,7 +29,7 @@ CALL = re.compile(r"""\$api\s*\.(\w+)\(\s*['"`]|\b(GET|POST|PUT|PATCH|DELETE)`? 
 FILLED_IN = re.compile(r'[$#]?\{[^{}]*\}|%s|\$\w+|<[\w-]+>')
 SERVED, IS_OLD, LOST = 'something answers', 'an old address', 'nothing answers'
 PAGE, HEADING = 'sphinx-docs/The-REST-API.md', '\n## From the older API to this one\n'
-UPDATE = 'sphinx-docs/Update-Your-Own-Plugin.md'  # what its tables say about older addresses: test_update_your_own_plugin.py
+UPDATE = 'sphinx-docs/Update-Your-Own-Plugin.md'  # its tables name older addresses
 SAME, IS_A_PAGE = 'The same address', 'A page of the web interface'  # what a row of the table has in place of a new address
 RELEASE = json.loads((CALDERA / 'tests' / 'api' / 'v2' / 'old_api_routes.json').read_text(encoding='utf-8'))  # what the older API had
 
