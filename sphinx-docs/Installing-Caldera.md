@@ -6,17 +6,19 @@ Caldera can be installed in a few commands using the [concise installation instr
 
 Caldera aims to support a wide range of target systems, the core requirements are listed below:
 
-* Linux or MacOS operating system
+* Any Linux or MacOS. Caldera can also run on Windows; this setup is not fully tested.
 * Python 3.11 or later (with pip3)
 * Node.js 22.12 or later, to build the web interface. Node.js 26 LTS is recommended.
 * A modern browser (Google Chrome is recommended)
 * The packages listed in the [requirements file](https://github.com/apache/caldera/blob/master/requirements.txt), and those that the enabled plugins need
 
+Agents run on Windows, Linux and MacOS.
+
 ### Recommended
 
 To set up a development environment for Caldera, and to dynamically compile agents, the following is recommended:
 
-* GoLang 1.26+ (for optimal agent functionality); GoLang 1.21 to 1.25 also works when the computer has Internet access, because it then downloads the newer version by itself
+* GoLang 1.26+ (for optimal agent functionality); GoLang 1.21 to 1.25 downloads that version by itself when the computer has Internet access
 * Hardware: 8GB+ RAM and 2+ CPUs
 * The packages listed in the [dev requirements file](https://github.com/apache/caldera/blob/master/requirements-dev.txt)
 
@@ -24,7 +26,7 @@ To set up a development environment for Caldera, and to dynamically compile agen
 
 ### Get a release
 
-Official releases of Apache Caldera are source packages. Download `apache-caldera-x.x.x-incubating-src.tar.gz` from the [Apache download servers](https://www.apache.org/dyn/closer.lua/incubator/caldera/), where x.x.x is the version, [check it](https://www.apache.org/info/verification.html) and unpack it. It holds the core system only. The commands that fetch the plugins of that version are in its `README.md`, under "Get a release".
+Official releases of Apache Caldera are source packages. Download `apache-caldera-x.x.x-incubating-src.tar.gz` from the [Apache download servers](https://www.apache.org/dyn/closer.lua/incubator/caldera/), where x.x.x is the version, [check it](https://www.apache.org/info/verification.html) and unpack it. It holds the core system. The commands that fetch the plugins of that version are in its `README.md`, under "Get a release".
 
 ### Concise
 
@@ -42,7 +44,7 @@ python3 server.py --insecure --build
 
 Start by [getting a release](#get-a-release) with its plugins.
 
-To work on Caldera itself, clone the Git repository instead. `--recursive` also fetches the plugins, and `--branch` gives you the code of a released version (in x.x.x format). Without `--branch` you get unreleased code, which may have bugs:
+To work on Caldera itself, clone the Git repository. `--recursive` also fetches the plugins, and `--branch` gives you the code of a released version (in x.x.x format):
 
 ```sh
 git clone https://github.com/apache/caldera.git --recursive --branch x.x.x
@@ -60,7 +62,7 @@ Next, install the pip requirements. We recommend a Python virtual environment fo
 pip3 install -r requirements.txt
 ```
 
-The fieldmanual, training and debrief plugins are enabled by default and need packages of their own. The fieldmanual plugin builds this documentation with them; the other two do not load without them. Debrief needs `lxml`, and `reportlab` from the requirements of the training plugin:
+The fieldmanual, training and debrief plugins are enabled by default and need packages of their own. The fieldmanual plugin builds this documentation with them. Debrief needs `lxml`, and `reportlab` from the requirements of the training plugin:
 
 ```sh
 pip3 install -r plugins/fieldmanual/requirements.txt
@@ -76,7 +78,7 @@ Finally, start the server (optionally with startup [flags](Server-Configuration.
 python3 server.py --build
 ```
 
-The `--build` argument is only required on the first boot of the Caldera server, or when latest changes are pulled.
+Use the `--build` argument on the first boot of the Caldera server, and again after you update Caldera, add a plugin or change the UI.
 
 Once started, log in to http://localhost:8888 as the user `red` with the password shown on screen at the first server start.
 
@@ -86,7 +88,7 @@ To learn how to use Caldera, navigate to the Training plugin and complete the ca
 
 The `README.md` of the new version has the complete steps, under "Update an installation". In short:
 
-1. Stop the server and keep a copy of the whole `caldera` directory. An older version may not be able to read what a newer one has saved, so the copy is your way back.
+1. Stop the server with `CTRL+C` and keep a copy of the whole `caldera` directory. The copy is your way back to the old version and its data.
 1. Get the new version. A new source package goes into a directory of its own; fetch its plugins and copy your `conf` and `data` directories into it, as its `README.md` says. In a Git clone, run this with the new version for x.x.x. The first line sets your changes to Caldera's own files aside (the `README.md` says how to bring them back), and the last one updates the plugins:
    ```sh
    git stash && git submodule foreach 'git stash'
@@ -99,12 +101,10 @@ The `README.md` of the new version has the complete steps, under "Update an inst
    ```sh
    python3 -B -m app.utility.doctor
    ```
-   No line may start with `[FAIL]`, except the one of `web-ui`, which the next step puts right. A `[WARN]` line about the `requirements.txt` of fieldmanual, training or debrief means that packages of this plugin are missing or in the wrong version; only `svglib` is optional.
+   Correct what a `[FAIL]` line names; the next step corrects the one of `web-ui`. Install the packages that a `[WARN]` line names for fieldmanual, training or debrief; `svglib` is optional.
 1. Start the server with `--build`.
 
-With old packages, the server can stop at once, or start without some functions. For example, when AsyncSSH is too old, the log says `Error starting SSH server` and there is no [SSH tunnel](C2-Tunneling.md). After about 45 seconds, the agents that use the tunnel then contact the address of the server directly, in plain HTTP if it starts with `http://`. They also do this after three failed contacts while the server is away, as in an update, and do not go back to the tunnel by themselves: start them again.
-
-Without `--build`, a Git clone keeps showing the web interface that was built last. A new source package then has no web interface.
+Install the packages before you start the server. When AsyncSSH is too old, the log says `Error starting SSH server` and the [SSH tunnel](C2-Tunneling.md) is closed. After about 45 seconds, the agents that use the tunnel then contact the address of the server directly, in plain HTTP if it starts with `http://`. They also do this after three failed contacts while the server is away, as in an update: start them again to bring them back to the tunnel.
 
 ## Docker Deployment
 
@@ -174,7 +174,7 @@ cd caldera
 python3 server.py
 ```
 
-Leave out `--build` there, because it downloads packages with npm. Instead, build the web interface on the machine with internet access, before you copy the `caldera` directory:
+`--build` downloads packages with npm. Build the web interface on the machine with internet access, before you copy the `caldera` directory:
 
 ```sh
 cd caldera/plugins/magma

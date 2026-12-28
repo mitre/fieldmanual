@@ -185,7 +185,7 @@ After loading this plugin and restarting, the ATT&CK website is available from t
 ## SSL
 
 The SSL plugin adds HTTPS to Caldera. 
-> This plugin only works if Caldera is running on a Linux or MacOS machine. It requires HaProxy (>= 1.8) to be installed prior to using it.
+> This plugin runs on any Linux or MacOS. It requires HaProxy (>= 1.8) to be installed prior to using it.
 
 When this plugin has been loaded, Caldera will start the HAProxy service on the machine and serve Caldera on all interfaces on port 8443, in addition to the normal http://[YOUR_IP]:8888 (based on the value of the `host` value in the Caldera settings).
 
@@ -230,8 +230,8 @@ red actions by Caldera. Each human is built for a specific operating system and 
 OS applications to perform a variety of tasks.  Additionally, these humans can have various aspects of their behavior "tuned"
 to add randomization to the behaviors on the target system.
 
-The Human plugin needs no additional python packages on the Caldera server. When the plugin is enabled in the configuration
-file, it is ready for use. The server log says which packages each action needs on the target machine. The deployment
+On the Caldera server, the Human plugin runs with the python packages of the core system. When the plugin is enabled in the
+configuration file, it is ready for use. The server log says which packages each action needs on the target machine. The deployment
 command installs them there.
 
 When opening the plugin within Caldera, there are a few actions that the human can perform.

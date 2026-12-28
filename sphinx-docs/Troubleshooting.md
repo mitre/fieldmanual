@@ -9,17 +9,17 @@ If `donut-shellcode` installation fails, ensure that prerequisite packages are i
 
 ## Starting Caldera
 
-1. Ensure that Caldera has been cloned recursively. Plugins are stored in submodules and must be cloned along with the core code.
+1. Ensure that the plugins are in the `plugins` folder. A recursive clone fetches them along with the core code; for a source package, see [Get a release](Installing-Caldera.md#get-a-release).
 1. Check that a version of Python that [Caldera supports](Installing-Caldera.md#requirements) is installed and being used.
 1. Confirm that all `pip` requirements have been fulfilled.
 1. Run the Caldera server with the `--log DEBUG` parameter to see if there is additional output.
-1. Consider removing the `conf/local.yml` and letting Caldera recreate the file when the server runs again.
+1. Consider renaming `conf/local.yml` and letting Caldera create a new file when the server runs again. Keep the renamed file: the data that you saved is read with its keys.
 
 ### Module Not Found Error
 
 If you get an error like `ModuleNotFoundError: No module named 'plugins.manx.app'` when starting Caldera:
 1. Check to see if the `plugins/manx` folder is empty
-   1. Ensure that Caldera has been cloned recursively. Plugins are stored in submodules and must be cloned along with the core code.
+   1. Ensure that the plugins are in the `plugins` folder. A recursive clone fetches them along with the core code; for a source package, see [Get a release](Installing-Caldera.md#get-a-release).
    1. Alternatively, from the plugins folder, you can run `git clone https://github.com/mitre/manx.git` to grab only the manx repo.
 1. Check your `conf/local.yml` to make sure manx is enabled
 
